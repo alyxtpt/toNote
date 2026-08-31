@@ -1,0 +1,17 @@
+schemaVersion: 2.1.0
+metadata:
+  name: notes-app
+components:
+  - name: notes-app
+    container:
+      image: adrianstoica/it1901:latest
+      memoryLimit: 3Gi
+      endpoints:
+        - exposure: public # needed for the devcontainer UI to be accessible from the browser via no VNC
+          name: 6080-desktop-ui
+          protocol: https
+          targetPort: 6080
+        - exposure: public # typical backend port
+          name: 8080-tcp
+          protocol: http
+          targetPort: 8080
