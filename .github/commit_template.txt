@@ -1,0 +1,6 @@
+<type>(optional scope): <title>
+
+[description, what & why]
+
+Issue:
+Co-authored-by: Forename Surname <username@domain.com> 
