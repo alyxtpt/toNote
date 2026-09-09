@@ -99,13 +99,14 @@ Co-authored-by: Forename Surname <username@domain.com>
 - Every commit should have a type, use the table underneath to assign a appropriate one to your commit.
 - Scopes are optional, if you are unsure on how to assign them you should just remove it when creating your commit.
 
-| Type      | Description                                                     |
-| --------- | --------------------------------------------------------------- |
-| **feat**  | Adding a new feature or functionality.                          |
-| **fix**   | Fixing a bug or incorrect behavior.                             |
-| **docs**  | Updating documentation, comments, or README files.              |
-| **test**  | Adding or modifying tests.                                      |
-| **chore** | Routine tasks (e.g., updating `.gitignore`, cleaning up files). |
+| Type         | Description                                                                |
+| ------------ | -------------------------------------------------------------------------- |
+| **feat**     | Adding a new feature or functionality.                                     |
+| **fix**      | Fixing a bug or incorrect behavior.                                        |
+| **docs**     | Updating documentation, comments, or README files.                         |
+| **test**     | Adding or modifying tests.                                                 |
+| **chore**    | Non-user-related changes (e.g., updating `.gitignore`, cleaning up files). |
+| **refactor** | Making changes to existing code that do not affect functionality.          |
 
 ### Title and description
 
