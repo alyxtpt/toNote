@@ -2,7 +2,7 @@
   xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>it1901.group1</groupId>
-    <artifactId>notes-app</artifactId>
+    <artifactId>tonote</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <packaging>pom</packaging>
 
@@ -61,5 +61,6 @@
     </build>
 
     <modules>
+      <module>ui</module>
     </modules>
 </project>
