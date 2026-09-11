@@ -1,5 +1,4 @@
 package ui;
 
-public class NoteController {
-
-}
+/** The controller class for the Note.fxml view. */
+public class NoteController {}

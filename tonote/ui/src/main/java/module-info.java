@@ -1,6 +1,8 @@
 module ui {
-    requires javafx.controls;
-    requires javafx.fxml;
+  requires javafx.controls;
+  requires javafx.fxml;
 
-    opens ui to javafx.fxml, javafx.graphics;
+  opens ui to
+      javafx.fxml,
+      javafx.graphics;
 }

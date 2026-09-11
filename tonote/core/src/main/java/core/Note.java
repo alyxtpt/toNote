@@ -1,5 +1,4 @@
 package core;
 
-public class Note {
-
-}
+/** A simple note. */
+public class Note {}
