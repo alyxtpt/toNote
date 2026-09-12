@@ -1,0 +1,94 @@
+package core;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+
+/** A list of notes. */
+public class NoteList implements Iterable<Note> {
+  private int id = 0;
+  private ArrayList<Note> notes;
+
+  /** Creates a new note list. */
+  public NoteList() {
+    this.notes = new ArrayList<>();
+  }
+
+  /**
+   * Returns the id of the note list.
+   *
+   * @return the id of the note list
+   */
+  public int getId() {
+    return this.id;
+  }
+
+  /**
+   * Sets the id of the note list.
+   *
+   * @param id the id of the note list
+   */
+  public void setId(int id) {
+    this.id = id;
+  }
+
+  /**
+   * Adds a note to the list.
+   *
+   * @param note the note to add
+   */
+  public void addNote(Note note) {
+    if (note == null) {
+      throw new IllegalArgumentException("Note cannot be null");
+    }
+
+    this.notes.add(note);
+  }
+
+  /**
+   * Removes a note from the list.
+   *
+   * @param note the note to remove
+   */
+  public void removeNote(Note note) {
+    if (note == null) {
+      throw new IllegalArgumentException("Note cannot be null");
+    }
+
+    if (!this.notes.remove(note)) {
+      throw new IllegalArgumentException("Note does not exist in the list");
+    }
+  }
+
+  /**
+   * Returns the note at the given index.
+   *
+   * @param index the index of the note to return
+   * @return the note at the given index
+   */
+  public Note getNote(int index) {
+    if (index < 0 || index >= this.notes.size()) {
+      throw new IndexOutOfBoundsException("Index out of bounds");
+    }
+
+    return this.notes.get(index);
+  }
+
+  /**
+   * Returns the number of notes in the list.
+   *
+   * @return the number of notes in the list
+   */
+  public int getSize() {
+    return this.notes.size();
+  }
+
+  /**
+   * Returns an iterator over the notes in the list.
+   *
+   * @return an iterator over the notes in the list
+   */
+  @Override
+  public Iterator<Note> iterator() {
+    return notes.iterator();
+  }
+}

@@ -1,4 +1,93 @@
 package core;
 
+import java.time.Instant;
+
 /** A simple note. */
-public class Note {}
+public class Note {
+  private int id = 0;
+  private String title = "";
+  private String content = "";
+  private Instant createdAt;
+  private Instant updatedAt;
+
+  /** Creates a new empty note. */
+  public Note() {
+    Instant now = Instant.now();
+    this.createdAt = now;
+    this.updatedAt = now;
+  }
+
+  /**
+   * Returns the id of the note.
+   *
+   * @return the id of the note
+   */
+  public int getId() {
+    return this.id;
+  }
+
+  /**
+   * Sets the id of the note.
+   *
+   * @param id the id of the note
+   */
+  public void setId(int id) {
+    this.id = id;
+  }
+
+  /**
+   * Returns the title of the note.
+   *
+   * @return the title of the note
+   */
+  public String getTitle() {
+    return this.title;
+  }
+
+  /**
+   * Sets the title of the note.
+   *
+   * @param title the title of the note
+   */
+  public void setTitle(String title) {
+    this.title = title;
+    this.updatedAt = Instant.now();
+  }
+
+  /**
+   * Returns the content of the note.
+   *
+   * @return the content of the note
+   */
+  public String getContent() {
+    return this.content;
+  }
+
+  /**
+   * Sets the content of the note.
+   *
+   * @param content the content of the note
+   */
+  public void setContent(String content) {
+    this.content = content;
+    this.updatedAt = Instant.now();
+  }
+
+  /**
+   * Returns the creation time of the note.
+   *
+   * @return the creation time of the note
+   */
+  public Instant getCreatedAt() {
+    return this.createdAt;
+  }
+
+  /**
+   * Returns the last update time of the note.
+   *
+   * @return the last update time of the note
+   */
+  public Instant getUpdatedAt() {
+    return this.updatedAt;
+  }
+}
