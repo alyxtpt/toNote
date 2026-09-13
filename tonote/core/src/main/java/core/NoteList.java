@@ -54,9 +54,14 @@ public class NoteList implements Iterable<Note> {
       throw new IllegalArgumentException("Note cannot be null");
     }
 
-    if (!this.notes.remove(note)) {
+    Note realNote =
+        this.notes.stream().filter(n -> n.getId() == note.getId()).findFirst().orElse(null);
+
+    if (realNote == null) {
       throw new IllegalArgumentException("Note does not exist in the list");
     }
+
+    this.notes.remove(realNote);
   }
 
   /**

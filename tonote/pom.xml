@@ -71,6 +71,9 @@
                             <reflowLongStrings>true</reflowLongStrings>
                             <formatJavadoc>true</formatJavadoc>
                         </googleJavaFormat>
+                        <importOrder>
+                            <order>\#,</order>
+                        </importOrder>
                     </java>
                 </configuration>
             </plugin>
