@@ -2,6 +2,7 @@ package core;
 
 import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.stream.Stream;
 
 /** A list of notes. */
 public class NoteList implements Iterable<Note> {
@@ -95,5 +96,14 @@ public class NoteList implements Iterable<Note> {
   @Override
   public Iterator<Note> iterator() {
     return notes.iterator();
+  }
+
+  /**
+   * Returns a stream over the notes in the list.
+   *
+   * @return a stream over the notes in the list
+   */
+  public Stream<Note> stream() {
+    return notes.stream();
   }
 }

@@ -1,0 +1,63 @@
+.root {
+  -fx-background-color: white;
+}
+
+.toolbar {
+  -fx-background-color: white;
+}
+
+.title {
+  -fx-background-color: white;
+  -fx-font-size: 20px;
+  -fx-border-color: white white black white;
+  -fx-border-width: 0 0 1 0;
+}
+
+.date-label {
+  -fx-font-size: 10px;
+  -fx-text-fill: gray;
+}
+
+.new-button {
+  -fx-text-fill: white;
+  -fx-background-color: #615fff;
+  -fx-background-insets: 0;
+  -fx-border-width: 0;
+  -fx-background-radius: 10px;
+  -fx-border-radius: 10px;
+  -fx-cursor: hand;
+}
+
+.new-button:hover {
+  -fx-background-color: #7c86ff;
+}
+
+.delete-button {
+  -fx-background-color: #e7000b;
+  -fx-background-insets: 0;
+  -fx-text-fill: white;
+  -fx-border-width: 0;
+  -fx-background-radius: 10px;
+  -fx-border-radius: 10px;
+  -fx-cursor: hand;
+}
+
+.delete-button:hover {
+  -fx-background-color: #ff6467;
+}
+
+.notes-list {
+  -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 12, 0, 2, 4);
+  -fx-background-color: white;
+  -fx-background-radius: 8px;
+  -fx-background-insets: 0;
+}
+
+.list-cell {
+  -fx-background-radius: 8px;
+}
+
+.content {
+  -fx-background-color: white;
+  -fx-border-width: 0;
+}

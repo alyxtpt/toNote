@@ -50,6 +50,10 @@ public class Note {
    * @param title the title of the note
    */
   public void setTitle(String title) {
+    if (title.equals(this.title)) {
+      return;
+    }
+
     this.title = title;
     this.updatedAt = Instant.now();
   }
@@ -69,6 +73,9 @@ public class Note {
    * @param content the content of the note
    */
   public void setContent(String content) {
+    if (content.equals(this.content)) {
+      return;
+    }
     this.content = content;
     this.updatedAt = Instant.now();
   }
@@ -89,5 +96,10 @@ public class Note {
    */
   public Instant getUpdatedAt() {
     return this.updatedAt;
+  }
+
+  @Override
+  public String toString() {
+    return title.isBlank() ? "Untitled" : title;
   }
 }

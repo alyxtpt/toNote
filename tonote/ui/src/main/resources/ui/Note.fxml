@@ -2,7 +2,56 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<VBox xmlns="http://javafx.com/javafx"
-      xmlns:fx="http://javafx.com/fxml"
-      fx:controller="ui.NoteController">
-</VBox>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToolBar?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+  xmlns:fx="http://javafx.com/fxml"
+  fx:controller="ui.NoteController"
+  stylesheets="@styles.css"
+  prefWidth="900" prefHeight="600">
+
+  <left>
+    <VBox spacing="8" prefWidth="240" BorderPane.alignment="CENTER">
+      <padding>
+        <Insets top="10" right="10" bottom="10" left="10" />
+      </padding>
+
+      <ToolBar styleClass="toolbar">
+        <Button fx:id="newNoteButton" text="New" styleClass="new-button" onAction="#onNewNote" />
+        <Button fx:id="deleteNoteButton" text="Delete" styleClass="delete-button" onAction="#onDeleteNote" />
+      </ToolBar>
+
+      <ListView fx:id="notesListView" VBox.vgrow="ALWAYS" styleClass="notes-list" />
+    </VBox>
+  </left>
+
+  <center>
+    <VBox spacing="10" BorderPane.alignment="CENTER">
+      <padding>
+        <Insets top="15" right="15" bottom="15" left="15" />
+      </padding>
+
+      <TextField fx:id="titleField" promptText="Title" styleClass="title" />
+
+      <HBox spacing="20">
+        <Label fx:id="createdLabel" text="Created: -" styleClass="date-label" />
+        <Label fx:id="updatedLabel" text="Updated: -" styleClass="date-label" />
+        <HBox HBox.hgrow="ALWAYS" />
+      </HBox>
+
+      <TextArea fx:id="contentArea" promptText="Start writing here"
+        wrapText="true" VBox.vgrow="ALWAYS" styleClass="content" />
+    </VBox>
+  </center>
+
+</BorderPane>

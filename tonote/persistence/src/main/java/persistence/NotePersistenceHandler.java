@@ -4,6 +4,7 @@ import com.google.gson.reflect.TypeToken;
 import core.Note;
 import core.NoteList;
 import java.nio.file.Path;
+import java.util.Comparator;
 
 /** A class for handling the persistence of notes. */
 public class NotePersistenceHandler {
@@ -49,6 +50,27 @@ public class NotePersistenceHandler {
     }
 
     NoteList noteList = readNoteList();
+
+    int maxId = noteList.stream().max(Comparator.comparing(Note::getId)).map(Note::getId).orElse(0);
+    note.setId(maxId + 1);
+    noteList.addNote(note);
+
+    return JsonFileUtil.writeFile(notesFilePath, noteList);
+  }
+
+  /**
+   * This method updates a note to the notes file.
+   *
+   * @param note the note to update to the notes file
+   * @return true if the note was updated successfully, false otherwise
+   */
+  public boolean updateNote(Note note) {
+    if (note == null) {
+      return false;
+    }
+
+    NoteList noteList = readNoteList();
+    noteList.removeNote(note);
     noteList.addNote(note);
 
     return JsonFileUtil.writeFile(notesFilePath, noteList);
