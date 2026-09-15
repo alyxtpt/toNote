@@ -2,5 +2,10 @@
 
 [description, what & why]
 
-Issue: 
-Co-authored-by: Forename Surname <username@domain.com>
+Issue: #
+Co-authored-by: Tien Quoc Tran <tient@stud.ntnu.no>
+Co-authored-by: Andreas Opdahl <andreopd@stud.ntnu.no>
+Co-authored-by: Thien-Phi Alexander Tran <tptran@stud.ntnu.no>
+Co-authored-by: Tony Ngo <tonyng@stud.ntnu.no>
+Co-authored-by: Aleksandar Mirkovic <aleksmir@stud.ntnu.no>
+Co-authored-by: Sverre Manum-Fystro <sverrman@stud.ntnu.no>
