@@ -46,6 +46,20 @@
   -fx-background-color: #ff6467;
 }
 
+.pin-button {
+    -fx-text-fill: white;
+    -fx-background-color: #f0b100;
+    -fx-background-insets: 0;
+    -fx-border-width: 0;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
+    -fx-cursor: hand;
+}
+
+.pin-button:hover {
+    -fx-background-color: #fdc700;
+}
+
 .notes-list {
   -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 12, 0, 2, 4);
   -fx-background-color: white;

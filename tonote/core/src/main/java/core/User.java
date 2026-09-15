@@ -47,6 +47,33 @@ public class User {
   }
 
   /**
+   * Removes a note to the user's note list.
+   *
+   * @param note the note to remove
+   */
+  public void removeNote(Note note) {
+    this.noteList.removeNote(note);
+  }
+
+  /**
+   * Removes a note to the user's pinned note list.
+   *
+   * @param note the note to remove
+   * @throws IllegalArgumentException if the note does not exist in the user's note list
+   */
+  public void removePinnedNote(Note note) {
+    if (note == null) {
+      throw new IllegalArgumentException("Note cannot be null");
+    }
+
+    if (this.pinnedNoteList.stream().noneMatch(otherNote -> otherNote.getId() == note.getId())) {
+      throw new IllegalArgumentException("Note does not exist in the user's note list");
+    }
+
+    this.pinnedNoteList.removeNote(note);
+  }
+
+  /**
    * Returns the user's note list.
    *
    * @return the user's note list
