@@ -1,11 +1,19 @@
 name: Test and lint toNote
 
 on:
+  push:
+    branches: [main]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
 
 jobs:
-  test:
+  verify:
     runs-on: ntnu-runners
     timeout-minutes: 30
     if: github.event.pull_request.draft == false
@@ -26,3 +34,34 @@ jobs:
 
       - name: Run tests and linting
         run: cd tonote && mvn -B --no-transfer-progress clean verify
+
+      - name: Upload JaCoCo coverage report
+        uses: actions/upload-artifact@v3
+        with:
+          name: jacoco-report
+          path: tonote/coverage-report/target/site/jacoco-aggregate/
+  deploy:
+    needs: verify
+    runs-on: ntnu-runners
+    if: github.ref == 'refs/heads/main'
+    environment:
+      name: github-pages
+
+    steps:
+      - name: Download JaCoCo coverage report
+        uses: actions/download-artifact@v3
+        with:
+          name: jacoco-report
+          path: coverage-report
+
+      - name: Setup pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload pages artifact
+        uses: actions/upload-pages-artifact@v2
+        with:
+          path: coverage-report
+
+      - name: Deploy to pages
+        id: deploy-github-pages
+        uses: actions/deploy-pages@v2
