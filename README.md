@@ -13,6 +13,12 @@ The file structure is as shown in the diagram bellow.
 
 ### Eclipse Che link: [Open in Eclipse Che](https://che.iaas.ntnu.no/#https://git.ntnu.no/IT1901-2026-groups/gr2601.git?new)
 
+### Instructions
+* Before running anything, move into the tonote directory (`cd tonote`) and build the project with `mvn clean install`.
+* Once the build completes, switch to the ui directory (`cd ui`) and launch the application by running `mvn javafx:run`.
+* All tests in the project can be executed from the tonote directory using `mvn test`.
+* If you want a coverage report, run `mvn jacoco:report` from the same directory.
+
 ### Requirements
 * Java version: 21.0.12.1
 * Maven version: 3.9.16
@@ -64,15 +70,4 @@ The file structure is as shown in the diagram bellow.
         │             
         ├───coverage-report
             - The JaCoCo test coverage is located here.
-     
-
-
-
-        
-
-
-
-
-
-
 ```
