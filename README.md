@@ -1,17 +1,19 @@
+# toNote
+
 ### Repository and contents
 This repository contains group gr2601's project delivery for IT1910: **ToNote**, a
 desktop note-taking application built with JavaFX.
 
-It is structured into four modules:
+It is structured into five modules:
 * **config**: Contains project-wide configuration, such as the Checkstyle rules used to enforce code style
 * **core**: Contains the core domain classes (`Note`, `NoteList`, `User`) and the application's logic
 * **persistence**: Handles saving and loading notes to and from file
 * **ui**: Contains the user interface code
 * **coverage-report**: Contains the JaCoCo test coverage 
 
-The file structure is as shown in the diagram bellow.
+The file structure is as shown in the diagram under "File structure".
 
-### Eclipse Che link: [Open in Eclipse Che](https://che.iaas.ntnu.no/#https://git.ntnu.no/IT1901-2026-groups/gr2601.git?new)
+**Eclipse Che link:** [Open in Eclipse Che](https://che.iaas.ntnu.no/#https://git.ntnu.no/IT1901-2026-groups/gr2601.git?new)
 
 ### Instructions
 * Before running anything, move into the tonote directory (`cd tonote`) and build the project with `mvn clean install`.
@@ -71,3 +73,4 @@ The file structure is as shown in the diagram bellow.
         ├───coverage-report
             - The JaCoCo test coverage is located here.
 ```
+

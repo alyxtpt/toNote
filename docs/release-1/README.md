@@ -38,3 +38,7 @@ By the end of the first sprint, we had developed a working prototype with the co
 
 The prototype allows users to create notes, delete notes, save notes, and pin important notes.
 Overall, the first sprint gave us useful experience with Git workflows, code reviews, issue management, Maven, and working collaboratively on a modular project.
+
+## Test coverage report
+![Release 1 test coverage](../assets/release-1/coverage-report.png)
+
