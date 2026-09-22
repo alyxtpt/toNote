@@ -12,7 +12,7 @@ We have dedicated issue templates for various issues:
 
 It is highly encouraged to select one of them when making an issue from the [issues page](https://git.ntnu.no/IT1901-2026-groups/gr2601/issues) or the [project page](https://git.ntnu.no/orgs/IT1901-2026-groups/projects/3).
 
-![](docs/issue-template.png)
+![](docs/assets/contributing/issue-template.png)
 
 ### Labels
 
@@ -35,6 +35,8 @@ We have 3 categorical labels for issues (and pull requests):
   - **Test**: Test-related changes
   - **Chore**: Routine tasks
 
+Additionally, we have the label **Story** only meant for *user stories*. These are issues that should not have a development branch themselves, but rather have sub-issues that together satisty the user story acceptance criteria.
+
 ### Issue format
 
 - The title should start with a verb in the imperative mood, eg. "Create", "Write", "Implement"
@@ -48,17 +50,17 @@ We have 3 categorical labels for issues (and pull requests):
 
 When a backend class needs to be "JavaDoced" one could for example:
 
-![](docs/issue-template-javadoc.png)
+![](docs/assets/contributing/issue-template-javadoc.png)
 
 Immediately upon creating the issue, its status should be updated for the project. If the issue is a backlog issue, add it to "Backlog". If the issue is high priority, add it to "Ready". Otherwise, if the issue is developed on immediately, add it to "In progress" along with an assignee.
 
 Make sure to also set the priority and size tags (which are used for the project view) to appropriate values.
 
-![](docs/issue-projects.png)
+![](docs/assets/contributing/issue-projects.png)
 
 If everything is done as written here, the issue will appear on our [project page](https://git.ntnu.no/orgs/IT1901-2026-groups/projects/3) which gives a clean overview over development status.
 
-![](docs/project-view.png)
+![](docs/assets/contributing/project-view.png)
 
 ### Starting development on an issue
 
@@ -92,7 +94,7 @@ Issue:
 Co-authored-by: Forename Surname <username@domain.com>
 ```
 
-![](docs/commit-template.png)
+![](docs/assets/contributing/commit-template.png)
 
 ### Types and scope
 
@@ -116,7 +118,7 @@ The description should go into further detail on what changes you have made in t
 
 Additionally, make sure the points below are also satisfied:
 
-![](docs/commit-messages.png)
+![](docs/assets/contributing/commit-messages.png)
 
 If you find it tedious to check every line for 50 or 72 characters, you can apply these configurations to warn you in VSCode (`Ctrl+Shift+P` -> "Preferences: Open User Settings (JSON)"):
 
@@ -126,7 +128,7 @@ If you find it tedious to check every line for 50 or 72 characters, you can appl
 "git.inputValidationLength": 72,
 ```
 
-![](docs/commit-line-length.png)
+![](docs/assets/contributing/commit-line-length.png)
 
 ### Issue and co-authored-by
 
@@ -188,7 +190,7 @@ When making a pull request, the template should automatically apply. Make sure t
 - Set the milestone to the current sprint
 - Set the reviewer to someone else than the assignees
 
-![](docs/pull-request.png)
+![](docs/assets/contributing/pull-request.png)
 
 After the metadata has been set, the corresponding issue should be moved from "In progress" to "In review". You can do this for example by simply dragging the issue in our [project page](https://git.ntnu.no/orgs/IT1901-2026-groups/projects/3).
 
@@ -200,9 +202,9 @@ If the reviewer leaves comments, the comments or threads should be resolved befo
 
 ### Merging
 
-When it is finally time to merge a newly developed feature into `main`, it is done so primarily by "Squash and merge". This takes every commit from the feature branch and collapses it into one single commit. The title of the new commit should be automatically generated to be the same as the PR title + PR number, which is good. The body should be changed to be like a regular commit body (refer to ["Commits" -> "Commit examples"](#commit-examples) above)
+When it is finally time to merge a newly developed feature into `main`, it is done so primarily by "Squash and merge". This takes every commit from the feature branch and collapses it into one single commit. The title of the new commit should be automatically generated to be the same as the PR title + PR number, which is good. The body should be changed to be like a regular commit body (refer to ["Commits" -> "Commit examples"](#commit-examples) above). **Do not leave the default placeholder body, as it might contain the wrong "Co-authored-by" fields or additional text from the PR description itself**. For the Co-authored-by fields, every assignee (contributer to the feature branch) should have their own field except the one authoring the commit (in the image below it is "tient@stud.ntnu.no"), so if user1 (author), user2 (co-author) and user 3 (co-author) are assignees then only user2 and user3 needs their own separate Co-authored-by fields. 
 
-![](docs/squash-merge-commit.png)
+![](docs/assets/contributing/squash-merge-commit.png)
 
 After the merge has been done, you should delete the feature branch. Make sure to move the issue from "In review" to "Done". You should know how to do this already if you have been following this guide. (If not, it can be done by dragging the issue in our [project page](https://git.ntnu.no/orgs/IT1901-2026-groups/projects/3))
 
