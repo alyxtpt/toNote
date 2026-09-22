@@ -80,3 +80,16 @@ After a while, I have written down lots of great ideas and even reminders, but t
 
 - The user can pin notes
 - The user can find pinned notes easily
+
+### User story 3: Administering an account
+
+Me and my brother are sharing the same family computer and we are both avid users of toNote, but I would to keep our notes separate.
+
+> **As a user, I want to be able to register and login to an account, so that I can administer my own notes**
+
+#### Acceptance criteria
+
+- The user can register with email and password
+- The user can login to their account
+- The user can logout from their account
+- The user can only see and manage the logged in account's notes
