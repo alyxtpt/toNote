@@ -36,6 +36,7 @@ public class NoteList implements Iterable<Note> {
    * Adds a note to the list.
    *
    * @param note the note to add
+   * @throws IllegalArgumentException if the note is null
    */
   public void addNote(Note note) {
     if (note == null) {
@@ -49,6 +50,7 @@ public class NoteList implements Iterable<Note> {
    * Removes a note from the list.
    *
    * @param note the note to remove
+   * @throws IllegalArgumentException if the note is null or does not exist in the list
    */
   public void removeNote(Note note) {
     if (note == null) {
@@ -70,6 +72,7 @@ public class NoteList implements Iterable<Note> {
    *
    * @param index the index of the note to return
    * @return the note at the given index
+   * @throws IndexOutOfBoundsException if the index is out of bounds
    */
   public Note getNote(int index) {
     if (index < 0 || index >= this.notes.size()) {
