@@ -5,7 +5,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 
 /** A class for handling the persistence of pinned notes. */
-public class PinsPersistenceHandler {
+public final class PinsPersistenceHandler {
   private String pinsFileName;
   private Path pinsFilePath;
 
@@ -27,12 +27,13 @@ public class PinsPersistenceHandler {
       throw new IllegalArgumentException("File path cannot be null");
     }
 
-    if (!filePath.toString().endsWith(".json")) {
+    Path fileName = filePath.getFileName();
+    if (fileName == null || !fileName.toString().endsWith(".json")) {
       throw new IllegalArgumentException("File path must be a JSON file");
     }
 
     pinsFilePath = filePath;
-    pinsFileName = filePath.getFileName().toString();
+    pinsFileName = fileName.toString();
     JsonFileUtil.createFile(filePath);
   }
 

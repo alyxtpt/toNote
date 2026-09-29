@@ -7,7 +7,7 @@ import java.nio.file.Path;
 import java.util.Comparator;
 
 /** A class for handling the persistence of notes. */
-public class NotePersistenceHandler {
+public final class NotePersistenceHandler {
   private String notesFileName;
   private Path notesFilePath;
 
@@ -29,12 +29,13 @@ public class NotePersistenceHandler {
       throw new IllegalArgumentException("File path cannot be null");
     }
 
-    if (!filePath.toString().endsWith(".json")) {
+    Path fileName = filePath.getFileName();
+    if (fileName == null || !fileName.toString().endsWith(".json")) {
       throw new IllegalArgumentException("File path must be a JSON file");
     }
 
     notesFilePath = filePath;
-    notesFileName = filePath.getFileName().toString();
+    notesFileName = fileName.toString();
     JsonFileUtil.createFile(filePath);
   }
 

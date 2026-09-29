@@ -25,10 +25,14 @@ public class JsonFileUtil {
    * @param filePath the path object to the file
    */
   public static void createFile(Path filePath) {
+    if (filePath == null) {
+      throw new NullPointerException("filePath can not be null");
+    }
     if (!Files.exists(filePath)) {
       try {
-        if (filePath.getParent() != null) {
-          Files.createDirectories(filePath.getParent());
+        Path parent = filePath.getParent();
+        if (parent != null) {
+          Files.createDirectories(parent);
         }
         Files.createFile(filePath);
       } catch (IOException e) {
