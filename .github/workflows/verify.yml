@@ -35,14 +35,14 @@ jobs:
       - name: Install JavaFX font rendering dependencies
         run: sudo apt-get -qq install -y libpangoft2-1.0-0 libpango-1.0-0 libpangocairo-1.0-0
 
-      - name: Run tests and linting
-        run: cd tonote && mvn -B --no-transfer-progress -Pheadless clean verify
+      - name: Run tests, build tools and generate report site
+        run: cd tonote && mvn -B --no-transfer-progress -Pheadless clean verify site site:stage
 
-      - name: Upload JaCoCo coverage report
+      - name: Upload report site
         uses: actions/upload-artifact@v3
         with:
-          name: jacoco-report
-          path: tonote/coverage-report/target/site/jacoco-aggregate/
+          name: report-site
+          path: tonote/target/staging/
   deploy:
     needs: verify
     runs-on: ntnu-runners
@@ -54,8 +54,8 @@ jobs:
       - name: Download JaCoCo coverage report
         uses: actions/download-artifact@v3
         with:
-          name: jacoco-report
-          path: coverage-report
+          name: report-site
+          path: report-site
 
       - name: Setup pages
         uses: actions/configure-pages@v5
@@ -63,7 +63,7 @@ jobs:
       - name: Upload pages artifact
         uses: actions/upload-pages-artifact@v2
         with:
-          path: coverage-report
+          path: report-site
 
       - name: Deploy to pages
         id: deploy-github-pages

@@ -39,6 +39,13 @@
         </dependencies>
     </dependencyManagement>
 
+    <distributionManagement>
+        <site>
+            <id>site</id>
+            <url>file:///tmp/tonote-site</url>
+        </site>
+    </distributionManagement>
+
     <build>
         <pluginManagement>
             <plugins>
@@ -57,6 +64,11 @@
                         <argLine>${jaCoCoArgLine}</argLine>
                         <skipTests>${skipTests}</skipTests>
                     </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-site-plugin</artifactId>
+                    <version>3.21.0</version>
                 </plugin>
             </plugins>
         </pluginManagement>
@@ -141,8 +153,6 @@
                 <artifactId>spotbugs-maven-plugin</artifactId>
                 <version>4.8.6.6</version>
                 <configuration>
-                    <xmlOutput>false</xmlOutput>
-                    <htmlOutput>true</htmlOutput>
                     <failOnError>true</failOnError>
                     <excludeFilterFile>config/spotbugs/exclude.xml</excludeFilterFile>
                 </configuration>
@@ -158,6 +168,53 @@
             </plugin>
         </plugins>
     </build>
+
+    <reporting>
+        <plugins>
+            <!-- Keep the generated "project info" pages minimal -->
+            <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-project-info-reports-plugin</artifactId>
+            <version>3.9.0</version>
+            <reportSets>
+                <reportSet>
+                <reports>
+                    <report>index</report>
+                    <report>modules</report>
+                </reports>
+                </reportSet>
+            </reportSets>
+            </plugin>
+
+            <!-- One Checkstyle report covering all modules -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <version>3.6.0</version>
+                <configuration>
+                    <configLocation>config/checkstyle/google_checks.xml</configLocation>
+                </configuration>
+                <reportSets>
+                    <reportSet>
+                    <id>aggregate</id>
+                    <inherited>false</inherited>
+                    <reports><report>checkstyle-aggregate</report></reports>
+                    </reportSet>
+                </reportSets>
+            </plugin>
+
+            <!-- SpotBugs has no aggregate report, so it runs in each module -->
+            <plugin>
+                <groupId>com.github.spotbugs</groupId>
+                <artifactId>spotbugs-maven-plugin</artifactId>
+                <version>4.8.6.6</version>
+                <configuration>
+                    <failOnError>true</failOnError>
+                    <excludeFilterFile>config/spotbugs/exclude.xml</excludeFilterFile>
+                </configuration>
+            </plugin>
+        </plugins>
+    </reporting>
 
     <modules>
       <module>core</module>
