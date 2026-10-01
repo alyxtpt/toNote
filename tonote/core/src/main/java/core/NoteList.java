@@ -87,8 +87,22 @@ public class NoteList implements Iterable<Note> {
    *
    * @return the number of notes in the list
    */
-  public int getSize() {
+  public int size() {
     return this.notes.size();
+  }
+
+  /**
+   * Checks if the list contains the given note.
+   *
+   * @param note the note to check
+   * @return true if the list contains the note, false otherwise
+   */
+  public boolean contains(Note note) {
+    if (note == null) {
+      return false;
+    }
+
+    return this.notes.stream().anyMatch(n -> n.getId() == note.getId());
   }
 
   /**

@@ -9,12 +9,25 @@ public class Note {
   private String content = "";
   private Instant createdAt;
   private Instant updatedAt;
+  private int authorId;
 
   /** Creates a new empty note. */
-  public Note() {
+  public Note(int authorId) {
     Instant now = Instant.now();
     this.createdAt = now;
     this.updatedAt = now;
+    this.authorId = authorId;
+  }
+
+  /** Creates a new note from the data in the database. */
+  public Note(
+      int id, String title, String content, int authorId, Instant createdAt, Instant updatedAt) {
+    this.id = id;
+    this.title = title;
+    this.content = content;
+    this.authorId = authorId;
+    this.createdAt = createdAt;
+    this.updatedAt = updatedAt;
   }
 
   /**
@@ -96,6 +109,24 @@ public class Note {
    */
   public Instant getUpdatedAt() {
     return this.updatedAt;
+  }
+
+  /**
+   * Returns the author id of the note.
+   *
+   * @return the author id of the note
+   */
+  public int getAuthorId() {
+    return this.authorId;
+  }
+
+  /**
+   * Sets the author id of the note.
+   *
+   * @param authorId the author id of the note
+   */
+  public void setAuthorId(int authorId) {
+    this.authorId = authorId;
   }
 
   @Override

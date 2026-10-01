@@ -1,105 +1,131 @@
 package persistence;
 
-import com.google.gson.reflect.TypeToken;
+import db.SqliteHandler;
 import java.nio.file.Path;
 import java.util.ArrayList;
 
 /** A class for handling the persistence of pinned notes. */
-public final class PinsPersistenceHandler {
-  private String pinsFileName;
-  private Path pinsFilePath;
+public final class PinsPersistenceHandler extends SqliteHandler {
 
   /** Creates a new PinsPersistenceHandler with the default file path. */
   public PinsPersistenceHandler() {
-    pinsFileName = "pins.json";
-    pinsFilePath =
-        Path.of(System.getProperty("user.home"), ".tonote", "data").resolve(pinsFileName);
-    JsonFileUtil.createFile(pinsFilePath);
+    super();
   }
 
   /**
    * Creates a new PinsPersistenceHandler with a custom file path.
    *
    * @param filePath the path to the pins file
+   * @param seedDb whether to seed the database with initial data
    */
-  public PinsPersistenceHandler(Path filePath) {
-    if (filePath == null) {
-      throw new IllegalArgumentException("File path cannot be null");
-    }
-
-    Path fileName = filePath.getFileName();
-    if (fileName == null || !fileName.toString().endsWith(".json")) {
-      throw new IllegalArgumentException("File path must be a JSON file");
-    }
-
-    pinsFilePath = filePath;
-    pinsFileName = fileName.toString();
-    JsonFileUtil.createFile(filePath);
+  public PinsPersistenceHandler(Path filePath, boolean seedDb) {
+    super(filePath, seedDb);
   }
 
   /**
-   * Writes a pin to the pins file.
+   * Adds a pin to the pins file.
    *
    * @param noteId the id of the note to pin
-   * @return true if the pin was written successfully, false otherwise
+   * @param userId the id of the user who is pinning the note
+   * @return true if the pin was added successfully, false otherwise
    */
-  public boolean writePin(int noteId) {
-    if (noteId <= 0) {
+  public boolean addPin(int noteId, int userId) {
+    if (noteId <= 0 || userId <= 0) {
       return false;
     }
 
-    ArrayList<Integer> pinList = readPinList();
+    try (var conn = getConnection();
+        var stmt = conn.prepareStatement("INSERT INTO pins (note_id, user_id) VALUES (?, ?)")) {
+      stmt.setInt(1, noteId);
+      stmt.setInt(2, userId);
+      int rowsAffected = stmt.executeUpdate();
+      return rowsAffected > 0;
+    } catch (Exception e) {
+      System.out.println("An error occurred while writing a pin: " + e.getMessage());
+    }
+    return false;
+  }
 
-    if (pinList.contains(noteId)) {
+  /**
+   * Retrieves all pinned notes for a given user ID.
+   *
+   * @param userId the id of the user whose pinned notes to retrieve
+   * @return a list of all pinned note IDs for the given user ID
+   */
+  public ArrayList<Integer> getPinnedIdsByUserId(int userId) {
+    if (userId <= 0) {
+      return new ArrayList<>();
+    }
+
+    String sql =
+        """
+        SELECT *
+        FROM pins
+        WHERE user_id = ?
+        """;
+
+    ArrayList<Integer> pinnedIds = new ArrayList<>();
+
+    try (var conn = getConnection();
+        var stmt = conn.prepareStatement(sql)) {
+      stmt.setInt(1, userId);
+      try (var rs = stmt.executeQuery()) {
+        while (rs.next()) {
+          pinnedIds.add(rs.getInt("note_id"));
+        }
+      }
+    } catch (Exception e) {
+      System.out.println("An error occurred while retrieving pinned notes: " + e.getMessage());
+    }
+    return pinnedIds;
+  }
+
+  /**
+   * Checks if a note is pinned by a user.
+   *
+   * @param noteId the id of the note to check
+   * @param userId the id of the user to check
+   * @return true if the note is pinned by the user, false otherwise
+   */
+  public boolean isPinned(int noteId, int userId) {
+    if (noteId <= 0 || userId <= 0) {
       return false;
     }
 
-    pinList.add(noteId);
-
-    return JsonFileUtil.writeFile(pinsFilePath, pinList);
+    try (var conn = getConnection();
+        var stmt = conn.prepareStatement("SELECT * FROM pins WHERE note_id = ? AND user_id = ?")) {
+      stmt.setInt(1, noteId);
+      stmt.setInt(2, userId);
+      try (var rs = stmt.executeQuery()) {
+        return rs.next();
+      }
+    } catch (Exception e) {
+      System.out.println("An error occurred while checking if a note is pinned: " + e.getMessage());
+    }
+    return false;
   }
 
   /**
    * Removes a pin from the pins file.
    *
    * @param noteId the id of the note to unpin
+   * @param userId the id of the user who is unpinning the note
    * @return true if the pin was removed successfully, false otherwise
    */
-  public boolean removePin(int noteId) {
-    if (noteId <= 0) {
+  public boolean removePin(int noteId, int userId) {
+    if (noteId <= 0 || userId <= 0) {
       return false;
     }
 
-    ArrayList<Integer> pinList = readPinList();
-
-    if (!pinList.contains(noteId)) {
-      return false;
+    try (var conn = getConnection();
+        var stmt = conn.prepareStatement("DELETE FROM pins WHERE note_id = ? AND user_id = ?")) {
+      stmt.setInt(1, noteId);
+      stmt.setInt(2, userId);
+      int rowsAffected = stmt.executeUpdate();
+      return rowsAffected > 0;
+    } catch (Exception e) {
+      System.out.println("An error occurred while removing a pin: " + e.getMessage());
     }
-
-    pinList.remove(Integer.valueOf(noteId));
-
-    return JsonFileUtil.writeFile(pinsFilePath, pinList);
-  }
-
-  /**
-   * Reads the list of pinned notes from the pins file.
-   *
-   * @return the list of pinned notes
-   */
-  public ArrayList<Integer> readPinList() {
-    ArrayList<Integer> pinList =
-        JsonFileUtil.readFile(pinsFilePath, new TypeToken<ArrayList<Integer>>() {});
-
-    if (pinList == null) {
-      pinList = new ArrayList<>();
-    }
-
-    return pinList;
-  }
-
-  /** Clears all pins from the pins file. */
-  public void clearPins() {
-    ArrayList<Integer> pinList = new ArrayList<>();
-    JsonFileUtil.writeFile(pinsFilePath, pinList);
+    return false;
   }
 }

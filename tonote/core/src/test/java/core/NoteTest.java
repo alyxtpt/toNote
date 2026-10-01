@@ -6,10 +6,12 @@ import org.junit.jupiter.api.Test;
 
 /** Tests for the Note class. */
 public class NoteTest {
+  private final int testUserId = 1; // User id to pass in Note objects as author id
+
   @Test
   public void testConstructor() {
     Instant now = Instant.now().minusMillis(10);
-    Note note = new Note();
+    Note note = new Note(testUserId);
     Assertions.assertEquals(0, note.getId());
     Assertions.assertEquals("", note.getTitle());
     Assertions.assertEquals("", note.getContent());
@@ -19,7 +21,7 @@ public class NoteTest {
 
   @Test
   public void testTitle() {
-    Note note = new Note();
+    Note note = new Note(testUserId);
     Assertions.assertEquals("", note.getTitle());
     Assertions.assertEquals(note.getCreatedAt(), note.getUpdatedAt());
 
@@ -37,7 +39,7 @@ public class NoteTest {
 
   @Test
   public void testContent() {
-    Note note = new Note();
+    Note note = new Note(testUserId);
     Assertions.assertEquals("", note.getTitle());
     Assertions.assertEquals(note.getCreatedAt(), note.getUpdatedAt());
 

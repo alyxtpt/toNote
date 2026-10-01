@@ -1,7 +1,9 @@
 package ui;
 
 import core.Note;
+import core.User;
 import java.nio.file.Path;
+import java.util.List;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -16,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.testfx.framework.junit5.ApplicationTest;
 import persistence.NotePersistenceHandler;
 import persistence.PinsPersistenceHandler;
+import persistence.UserPersistenceHandler;
 
 /** UI tests for {@link NoteController}. */
 public class NoteControllerTest extends ApplicationTest {
@@ -23,8 +26,11 @@ public class NoteControllerTest extends ApplicationTest {
   private ListView<Note> pinnedNotesListView;
   private TextField titleField;
   private TextArea contentArea;
-  private NotePersistenceHandler testPersistenceHandler;
-  private PinsPersistenceHandler testPinsPersistenceHandler;
+  private NotePersistenceHandler notePersistenceHandler;
+  private PinsPersistenceHandler pinsPersistenceHandler;
+  private UserPersistenceHandler userPersistenceHandler;
+  private User user;
+  private final Path testPath = Path.of(System.getProperty("user.home"), ".tonote", "test.db");
 
   /**
    * This method will set up the application for headless mode.
@@ -38,16 +44,15 @@ public class NoteControllerTest extends ApplicationTest {
 
   @Override
   public void start(Stage stage) throws Exception {
-    Path testPath = Path.of(System.getProperty("user.home"), ".tonote", "test_data", "notes.json");
-    Path testPinPath =
-        Path.of(System.getProperty("user.home"), ".tonote", "test_data", "pins.json");
-    testPersistenceHandler = new NotePersistenceHandler(testPath);
-    testPinsPersistenceHandler = new PinsPersistenceHandler(testPinPath);
-    testPersistenceHandler.clearNoteList();
-    testPinsPersistenceHandler.clearPins();
+    userPersistenceHandler = new UserPersistenceHandler(testPath, true);
+    notePersistenceHandler = new NotePersistenceHandler(testPath, true);
+    pinsPersistenceHandler = new PinsPersistenceHandler(testPath, true);
+    user = userPersistenceHandler.getUserByEmail("user1@stud.ntnu.no");
+
+    clearUserData();
 
     NoteController controller =
-        new NoteController(testPersistenceHandler, testPinsPersistenceHandler);
+        new NoteController(notePersistenceHandler, pinsPersistenceHandler, userPersistenceHandler);
 
     FXMLLoader loader = new FXMLLoader(getClass().getResource("/ui/Note.fxml"));
     loader.setControllerFactory(type -> controller);
@@ -62,11 +67,24 @@ public class NoteControllerTest extends ApplicationTest {
     stage.show();
   }
 
-  /** Clears the test files after each test so that tests don't interfere with each other. */
+  /** Resets the test database so no data is left behind after each test. */
   @AfterEach
   public void cleanup() {
-    testPersistenceHandler.clearNoteList();
-    testPinsPersistenceHandler.clearPins();
+    clearUserData();
+  }
+
+  private void clearUserData() {
+    User currentUser = userPersistenceHandler.getUserByEmail("user1@stud.ntnu.no");
+    for (int pinnedId : currentUser.getPinnedIds()) {
+      pinsPersistenceHandler.removePin(pinnedId, currentUser.getId());
+    }
+    for (Note note : currentUser.getNoteList()) {
+      notePersistenceHandler.deleteNote(note);
+    }
+  }
+
+  private List<Integer> persistedPinIds() {
+    return pinsPersistenceHandler.getPinnedIdsByUserId(user.getId());
   }
 
   @Test
@@ -160,9 +178,12 @@ public class NoteControllerTest extends ApplicationTest {
     clickOn("#contentArea");
     write("This content should be persisted");
 
-    Note savedNote = testPersistenceHandler.readNoteList().getNote(0);
+    int noteId = notesListView.getItems().get(0).getId();
+    Note savedNote = notePersistenceHandler.getNoteById(noteId);
+
     Assertions.assertEquals("Persisted title", savedNote.getTitle());
     Assertions.assertEquals("This content should be persisted", savedNote.getContent());
+    Assertions.assertEquals(user.getId(), savedNote.getAuthorId());
   }
 
   @Test
@@ -172,8 +193,8 @@ public class NoteControllerTest extends ApplicationTest {
     write("Pinned note");
     clickOn("#pinNoteButton");
 
-    int noteId = testPersistenceHandler.readNoteList().getNote(0).getId();
-    Assertions.assertTrue(testPinsPersistenceHandler.readPinList().contains(noteId));
+    int noteId = pinnedNotesListView.getItems().get(0).getId();
+    Assertions.assertTrue(persistedPinIds().contains(noteId));
   }
 
   @Test
@@ -182,24 +203,26 @@ public class NoteControllerTest extends ApplicationTest {
     clickOn("#titleField");
     write("Pinned then unpinned note");
     clickOn("#pinNoteButton");
+    int noteId = pinnedNotesListView.getItems().get(0).getId();
+
     clickOn("#pinNoteButton");
 
-    int noteId = testPersistenceHandler.readNoteList().getNote(0).getId();
-    Assertions.assertFalse(testPinsPersistenceHandler.readPinList().contains(noteId));
+    Assertions.assertFalse(persistedPinIds().contains(noteId));
   }
 
   @Test
-  public void testDeletingRemovesPinRecord() {
+  public void testDeletingRemovesNoteAndPinRecord() {
     clickOn("#newNoteButton");
     clickOn("#titleField");
     write("This will be pinned and then deleted");
     clickOn("#pinNoteButton");
 
-    int noteId = testPersistenceHandler.readNoteList().getNote(0).getId();
-    Assertions.assertTrue(testPinsPersistenceHandler.readPinList().contains(noteId));
+    int noteId = pinnedNotesListView.getItems().get(0).getId();
+    Assertions.assertTrue(persistedPinIds().contains(noteId));
 
     clickOn("#deleteNoteButton");
 
-    Assertions.assertFalse(testPinsPersistenceHandler.readPinList().contains(noteId));
+    Assertions.assertFalse(persistedPinIds().contains(noteId));
+    Assertions.assertNull(notePersistenceHandler.getNoteById(noteId));
   }
 }

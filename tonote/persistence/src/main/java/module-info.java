@@ -1,6 +1,6 @@
 module persistence {
   requires transitive core;
-  requires com.google.gson;
+  requires java.sql;
 
   opens persistence to
       com.google.gson;

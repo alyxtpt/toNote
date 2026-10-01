@@ -1,14 +1,117 @@
 package core;
 
+import java.time.Instant;
+import java.util.ArrayList;
+import security.PasswordAuthentication;
+
 /** A user of the application. */
 public class User {
+  /** Database fields. */
+  private int id;
+
+  private String email;
+  private String passwordHash;
+  private Instant createdAt;
+
   private NoteList noteList;
-  private NoteList pinnedNoteList;
+  private ArrayList<Integer> pinnedIds;
 
   /** Creates a new user. */
-  public User() {
+  public User(String email, char[] password) {
+    PasswordAuthentication passwordAuthentication = new PasswordAuthentication();
+    this.id = -1;
+    this.email = email;
+    this.passwordHash = passwordAuthentication.hash(password);
+    this.createdAt = Instant.now();
     this.noteList = new NoteList();
-    this.pinnedNoteList = new NoteList();
+    this.pinnedIds = new ArrayList<>();
+  }
+
+  /** Recreates a user from the database. */
+  public User(
+      int id,
+      String email,
+      String passwordHash,
+      Instant createdAt,
+      NoteList noteList,
+      ArrayList<Integer> pinnedIds) {
+    this.id = id;
+    this.email = email;
+    this.passwordHash = passwordHash;
+    this.createdAt = createdAt;
+    if (noteList == null) {
+      this.noteList = new NoteList();
+    } else {
+      this.noteList = noteList;
+    }
+    if (pinnedIds == null) {
+      this.pinnedIds = new ArrayList<>();
+    } else {
+      this.pinnedIds = pinnedIds;
+    }
+  }
+
+  /**
+   * Returns the user's ID.
+   *
+   * @return the user's ID
+   */
+  public int getId() {
+    return this.id;
+  }
+
+  /**
+   * Sets the user's ID.
+   *
+   * @param id the user's ID
+   */
+  public void setId(int id) {
+    this.id = id;
+  }
+
+  /**
+   * Returns the user's email.
+   *
+   * @return the user's email
+   */
+  public String getEmail() {
+    return this.email;
+  }
+
+  /**
+   * Sets the user's email.
+   *
+   * @param email the user's email
+   */
+  public void setEmail(String email) {
+    this.email = email;
+  }
+
+  /**
+   * Returns the user's password hash.
+   *
+   * @return the user's password hash
+   */
+  public String getPasswordHash() {
+    return this.passwordHash;
+  }
+
+  /**
+   * Sets the user's password hash.
+   *
+   * @param passwordHash the user's password hash
+   */
+  public void setPasswordHash(String passwordHash) {
+    this.passwordHash = passwordHash;
+  }
+
+  /**
+   * Returns the user's creation time.
+   *
+   * @return the user's creation time
+   */
+  public Instant getCreatedAt() {
+    return this.createdAt;
   }
 
   /**
@@ -43,7 +146,7 @@ public class User {
       throw new IllegalArgumentException("Note does not exist in the user's note list");
     }
 
-    this.pinnedNoteList.addNote(note);
+    this.pinnedIds.add(note.getId());
   }
 
   /**
@@ -66,11 +169,9 @@ public class User {
       throw new IllegalArgumentException("Note cannot be null");
     }
 
-    if (this.pinnedNoteList.stream().noneMatch(otherNote -> otherNote.getId() == note.getId())) {
+    if (!this.pinnedIds.remove(Integer.valueOf(note.getId()))) {
       throw new IllegalArgumentException("Note does not exist in the user's note list");
     }
-
-    this.pinnedNoteList.removeNote(note);
   }
 
   /**
@@ -87,7 +188,7 @@ public class User {
    *
    * @return the user's pinned note list
    */
-  public NoteList getPinnedNoteList() {
-    return this.pinnedNoteList;
+  public ArrayList<Integer> getPinnedIds() {
+    return this.pinnedIds;
   }
 }

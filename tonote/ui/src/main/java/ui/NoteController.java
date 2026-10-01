@@ -2,6 +2,7 @@ package ui;
 
 import core.Note;
 import core.User;
+import java.nio.file.Path;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -15,6 +16,7 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import persistence.NotePersistenceHandler;
 import persistence.PinsPersistenceHandler;
+import persistence.UserPersistenceHandler;
 
 /** The controller class for the Note.fxml view. */
 public class NoteController {
@@ -27,44 +29,53 @@ public class NoteController {
   @FXML private Label updatedLabel;
   @FXML private Button pinNoteButton;
 
-  private User user = new User();
-
   private ObservableList<Note> notes = FXCollections.observableArrayList();
   private ObservableList<Note> pinnedNotes = FXCollections.observableArrayList();
 
-  private NotePersistenceHandler persistenceHandler = new NotePersistenceHandler();
+  private User user;
+  private boolean updatingEditor = false;
+
+  private NotePersistenceHandler notePersistenceHandler = new NotePersistenceHandler();
   private PinsPersistenceHandler pinsPersistenceHandler = new PinsPersistenceHandler();
+  private static UserPersistenceHandler userPersistenceHandler =
+      new UserPersistenceHandler(
+          Path.of(System.getProperty("user.home"), ".tonote", "tonote.db"),
+          true); // Temporary data due to no login
 
   private DateTimeFormatter dateTimeFormatter =
       DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm").withZone(ZoneId.systemDefault());
 
   /** Creates a new NoteController using the default persistence location. */
   public NoteController() {
-    this(new NotePersistenceHandler(), new PinsPersistenceHandler());
+    this(
+        new NotePersistenceHandler(),
+        new PinsPersistenceHandler(),
+        userPersistenceHandler); // Temporary data due to no login
+    ;
   }
 
   /**
    * Creates a new NoteController using the given persistence handlers.
    *
-   * @param persistenceHandler the note persistence handler to use
+   * @param notePersistenceHandler the note persistence handler to use
    * @param pinsPersistenceHandler the pinned note persistence handler to use
    */
   public NoteController(
-      NotePersistenceHandler persistenceHandler, PinsPersistenceHandler pinsPersistenceHandler) {
-    this.persistenceHandler = persistenceHandler;
+      NotePersistenceHandler notePersistenceHandler,
+      PinsPersistenceHandler pinsPersistenceHandler,
+      UserPersistenceHandler userPersistenceHandler) {
+    this.notePersistenceHandler = notePersistenceHandler;
     this.pinsPersistenceHandler = pinsPersistenceHandler;
+    this.user = userPersistenceHandler.getUserByEmail("user1@stud.ntnu.no");
   }
 
   /** Initializes the notes list and the note-taking interface. */
   @FXML
   public void initialize() {
-    List<Integer> pinnedIds = pinsPersistenceHandler.readPinList();
+    List<Integer> pinnedIds = user.getPinnedIds();
 
-    for (Note note : persistenceHandler.readNoteList()) {
-      user.addNote(note);
-
+    for (Note note : user.getNoteList()) {
       if (pinnedIds.contains(note.getId())) {
-        user.addPinnedNote(note);
         pinnedNotes.add(note);
       } else {
         notes.add(note);
@@ -102,13 +113,16 @@ public class NoteController {
         .textProperty()
         .addListener(
             (observer, oldTitle, newTitle) -> {
+              if (updatingEditor) {
+                return;
+              }
               Note selected = getSelectedNote();
               if (selected == null) {
                 return;
               }
               selected.setTitle(newTitle);
               updatedLabel.setText("Updated: " + dateTimeFormatter.format(selected.getUpdatedAt()));
-              persistenceHandler.updateNote(selected);
+              notePersistenceHandler.updateNote(selected);
               notesListView.refresh();
               pinnedNotesListView.refresh();
             });
@@ -117,13 +131,16 @@ public class NoteController {
         .textProperty()
         .addListener(
             (observer, oldContent, newContent) -> {
+              if (updatingEditor) {
+                return;
+              }
               Note selected = getSelectedNote();
               if (selected == null) {
                 return;
               }
               selected.setContent(newContent);
-              persistenceHandler.updateNote(selected);
               updatedLabel.setText("Updated: " + dateTimeFormatter.format(selected.getUpdatedAt()));
+              notePersistenceHandler.updateNote(selected);
               notesListView.refresh();
               pinnedNotesListView.refresh();
             });
@@ -134,10 +151,10 @@ public class NoteController {
   /** Creates a new note and is shown in the list of notes. */
   @FXML
   private void onNewNote() {
-    Note note = new Note();
+    Note note = new Note(user.getId());
     user.addNote(note);
     notes.add(note);
-    persistenceHandler.writeNote(note);
+    notePersistenceHandler.addNote(note);
 
     pinnedNotesListView.getSelectionModel().clearSelection();
     notesListView.getSelectionModel().select(note);
@@ -157,12 +174,12 @@ public class NoteController {
     if (isPinned(selected)) {
       user.removePinnedNote(selected);
       pinnedNotes.remove(selected);
-      pinsPersistenceHandler.removePin(selected.getId());
+      pinsPersistenceHandler.removePin(selected.getId(), user.getId());
     } else {
       notes.remove(selected);
     }
 
-    persistenceHandler.deleteNote(selected);
+    notePersistenceHandler.deleteNote(selected);
 
     notesListView.getSelectionModel().clearSelection();
     pinnedNotesListView.getSelectionModel().clearSelection();
@@ -182,7 +199,7 @@ public class NoteController {
       user.removePinnedNote(selected);
       pinnedNotes.remove(selected);
       notes.add(selected);
-      pinsPersistenceHandler.removePin(selected.getId());
+      pinsPersistenceHandler.removePin(selected.getId(), user.getId());
 
       pinnedNotesListView.getSelectionModel().clearSelection();
       notesListView.getSelectionModel().select(selected);
@@ -190,7 +207,7 @@ public class NoteController {
       user.addPinnedNote(selected);
       notes.remove(selected);
       pinnedNotes.add(selected);
-      pinsPersistenceHandler.writePin(selected.getId());
+      pinsPersistenceHandler.addPin(selected.getId(), user.getId());
 
       notesListView.getSelectionModel().clearSelection();
       pinnedNotesListView.getSelectionModel().select(selected);
@@ -221,7 +238,7 @@ public class NoteController {
    * @return {@code true} if the note is pinned, otherwise {@code false}
    */
   private boolean isPinned(Note note) {
-    return user.getPinnedNoteList().stream().anyMatch(pinned -> pinned.getId() == note.getId());
+    return user.getPinnedIds().contains(note.getId());
   }
 
   /**
@@ -246,6 +263,7 @@ public class NoteController {
    * @param note - The note to show
    */
   private void showNote(Note note) {
+    updatingEditor = true;
     if (note == null) {
       titleField.setText("");
       contentArea.setText("");
@@ -257,5 +275,6 @@ public class NoteController {
       createdLabel.setText("Created: " + dateTimeFormatter.format(note.getCreatedAt()));
       updatedLabel.setText("Updated: " + dateTimeFormatter.format(note.getUpdatedAt()));
     }
+    updatingEditor = false;
   }
 }
