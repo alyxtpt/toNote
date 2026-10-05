@@ -17,6 +17,14 @@ The file structure is as shown in the diagram under "File structure".
 
 **Eclipse Che link:** [Open in Eclipse Che](https://che.iaas.ntnu.no/#https://git.ntnu.no/IT1901-2026-groups/gr2601.git?new)
 
+### Package diagram
+
+![Package Diagram](./docs/assets/diagrams/images/packageDiagram.png)
+
+### Class diagram
+
+![Class Diagram](./docs/assets/diagrams/images/classDiagramCore.png)
+
 ### Instructions
 
 - Before running anything, move into the toNote directory (`cd tonote`) and build the project with `mvn clean install`.

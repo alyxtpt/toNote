@@ -1,0 +1,22 @@
+@startuml
+actor User
+participant "controller:NoteController" as UI
+participant "note:Note" as Note
+participant "notes:PinnedNoteList" as PinnedNoteList
+participant "fileHandler:PersistenceHandler" as Storage
+
+User -> UI : Pick a note in the list
+UI -> Note : showNote(note)
+Note --> UI : getTitle()
+Note --> UI : getContent()
+Note --> UI : getCreatedAt()
+Note --> UI : getUpdatedAt()
+UI -> User : Show note details
+
+== Pinning a note ==
+User -> UI : Press "Pin" on\nselected note
+UI -> PinnedNoteList : add(selected)
+UI -> Storage : writePin(selected)
+
+UI -> User : Show note list with the\npinned notes at the top
+@enduml

@@ -1,0 +1,37 @@
+@startuml packageDiagram
+
+title Package Diagram - toNote
+
+component core {
+    package toNote.core
+}
+
+component persistence {
+    package toNote.persistence
+}
+
+toNote.persistence .right.> toNote.core
+
+component ui {
+    package toNote.ui
+}
+
+toNote.ui .up.> toNote.persistence
+toNote.ui .left.> toNote.core
+
+component Sqlite {
+}
+
+toNote.persistence .left.> Sqlite
+
+component javafx {
+    component fxml
+    component controls
+    component graphics
+    component base
+
+}
+
+toNote.ui .down.> javafx
+
+@enduml

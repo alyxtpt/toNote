@@ -1,0 +1,25 @@
+@startuml
+actor User
+participant "controller:NoteController" as UI
+participant "note:Note" as Note
+participant "notes:NoteList" as NoteList
+participant "fileHandler:PersistenceHandler" as Storage
+
+== Reading existing notes ==
+opt At startup / refresh
+    UI -> Storage : readNoteList()
+    Storage -> UI : NoteList
+    UI -> User : Shows the users note list
+end
+
+== Writing a new note ==
+User -> UI : Writing a new note
+
+UI -> Note : new Note()
+UI -> NoteList : addNote(note)
+
+UI -> Storage : writeNote(note)
+
+UI -> User : Show updated note list with\nthe new note
+@enduml
+

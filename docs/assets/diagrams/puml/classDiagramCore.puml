@@ -1,0 +1,96 @@
+@startuml
+
+skinparam nodesep 80
+ 
+class Note {
+  - id: int
+  - title: String
+  - content: String
+  - createdAt: Instant
+  - updatedAt: Instant
+  - authorId: int
+
+  + Note(int authorId)
+  + Note(int id, String title, String content, int authorId, Instant createdAt, Instant updatedAt)
+  + int getId()
+  + void setId()
+  + String getTitle()
+  + void setTitle(String title)
+  + String getContent()
+  + void setContent(String content)
+  + Instant getCreatedAt()
+  + Instant getUpdatedAt()
+  + int getAuthorId()
+  + void setAuthorId(int authorId)
+  + String toString()
+}
+
+class NoteList {
+  - id: int
+  - notes: ArrayList<Note>
+
+  + int getId()
+  + void setId(int id)
+  + void addNote(Note note)
+  + void removeNote(Note note)
+  + Note getNote(int index)
+  + int size()
+  + boolean contains()
+  + Iterator<Note> iterator()
+  + Stream<Note> stream()
+}
+
+class User {
+  - id: int
+  - email: String
+  - passwordHash: String
+  - createdAt: Instant
+  - noteList: NoteList
+  - pinnedIds: ArrayList<Integer>
+  - passwordAuthentication: PasswordAuthentication
+
+  + User(String email, char[] password)
+  + User(int id, String email, String passwordHash, Instant createdAt, NoteList noteList, ArrayList<Integer> pinnedIds
+  + int getId()
+  + String getEmail()
+  + void setEmail(String email)
+  + String getPasswordHash()
+  + void setPasswordHash(String passwordHash)
+  + Instant getCreatedAt()
+  + void addNote(Note note)
+  + void addPinnedNote(Note note)
+  + void removeNote()
+  + void removePinnedNote()
+  + NoteList getNoteList()
+  + NoteList getPinnedNoteList()
+}
+
+interface Iterable {
+  + Iterator<T> iterator()
+}
+
+class PasswordAuthentication {
+  + {static} ID: String
+  + {static} DEFAULT_COST: int
+  - {static} ALGORITHM: String
+  - {static} SIZE: int
+  - {static} layout: Pattern
+  - random: SecureRandom
+  - cost: int
+
+  + PasswordAuthentication()
+  + PasswordAuthentication(int cost)
+  - {static} int iterations(int cost)
+  + String hash(char[] password)
+  + boolean authenticate(char[] password, String token)
+  - {static} byte[] pbkdf2(char[] password, byte[] salt, int iterations)
+  + {static} void main(String[] args)
+}
+
+User -right--> "noteLists: 2" NoteList
+User -down--> "uses PasswordAuthentication.hash(char[] password)" PasswordAuthentication
+NoteList -down--> "notes: *" Note
+NoteList .up..> Iterable
+
+@enduml
+

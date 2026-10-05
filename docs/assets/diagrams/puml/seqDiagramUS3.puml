@@ -1,0 +1,43 @@
+@startuml
+actor User
+participant "controller:RegisterController" as RegisterUI
+participant "controller:LoginController" as LoginUI
+participant "controller:NoteController" as NoteUI
+participant "user:User" as UserObj
+participant "fileHandler:UserPersistenceHandler" as Storage
+
+== Registration ==
+User -> RegisterUI : Enter email and password
+User -> RegisterUI : Press "Register"
+RegisterUI -> Storage : register(email, password)
+Storage --> RegisterUI : success
+RegisterUI -> User : Show confirmation message
+
+== Login ==
+User -> LoginUI : Enter email and password
+User -> LoginUI : Press "Login"
+LoginUI -> Storage : login(email, password)
+Storage --> LoginUI : success
+alt Login successful
+    LoginUI -> NoteUI : setUser(user)
+    LoginUI -> User : Show note overview
+else Login failed
+    LoginUI -> User : Show error message
+end
+
+== Logout ==
+User -> NoteUI : Press "Logout"
+NoteUI -> NoteUI : clearUser()
+NoteUI -> LoginUI : showLoginScreen()
+LoginUI -> User : Show login screen
+
+== Note isolation ==
+opt During getUserByEmail
+    Storage -> "noteHandler:NotePersistenceHandler" : getNotesByAuthorId(userId)
+    "noteHandler:NotePersistenceHandler" --> Storage : NoteList
+    Storage -> UserObj : setNoteList(noteList)
+end
+NoteUI -> UserObj : getNoteList()
+UserObj --> NoteUI : NoteList
+NoteUI -> User : Show only the logged in\naccount's notes
+@enduml

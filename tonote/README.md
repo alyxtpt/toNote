@@ -70,6 +70,8 @@ I just found a grand discovery but I tend to forget great ideas quickly. To solv
 - The user can save notes
 - The user can read previously written and saved notes
 
+![User story 1](../docs/assets/diagrams/images/seqDiagramUS1.png)
+
 ### User story 2: Pinning notes
 
 After a while, I have written down lots of great ideas and even reminders, but toNote is starting to get messy and I need an easy way to find my most important notes.
@@ -80,6 +82,8 @@ After a while, I have written down lots of great ideas and even reminders, but t
 
 - The user can pin notes
 - The user can find pinned notes easily
+
+![User story 2](../docs/assets/diagrams/images/seqDiagramUS2.png)
 
 ### User story 3: Administering an account
 
@@ -93,3 +97,5 @@ Me and my brother are sharing the same family computer and we are both avid user
 - The user can login to their account
 - The user can logout from their account
 - The user can only see and manage the logged in account's notes
+
+![User story 3](../docs/assets/diagrams/images/seqDiagramUS3.png)
