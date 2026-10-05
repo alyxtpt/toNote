@@ -16,9 +16,10 @@ public class User {
   private NoteList noteList;
   private ArrayList<Integer> pinnedIds;
 
+  private PasswordAuthentication passwordAuthentication = new PasswordAuthentication();
+
   /** Creates a new user. */
   public User(String email, char[] password) {
-    PasswordAuthentication passwordAuthentication = new PasswordAuthentication();
     this.id = -1;
     this.email = email;
     this.passwordHash = passwordAuthentication.hash(password);
@@ -190,5 +191,15 @@ public class User {
    */
   public ArrayList<Integer> getPinnedIds() {
     return this.pinnedIds;
+  }
+
+  /**
+   * Returns whether the user's password is equal to the password given.
+   *
+   * @param password the password in login
+   * @return true if the authentication succeeds
+   */
+  public boolean comparePassword(char[] password) {
+    return passwordAuthentication.authenticate(password, passwordHash);
   }
 }

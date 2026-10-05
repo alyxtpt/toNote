@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox alignment="CENTER" spacing="15.0" xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="ui.LoginController" stylesheets="@formStyles.css">
+
+    <padding>
+        <Insets top="40.0" right="40.0" bottom="40.0" left="40.0" />
+    </padding>
+
+    <Label fx:id="login" text="Log in" styleClass="title" />
+
+    <TextField fx:id="emailField" promptText="Email" maxWidth="250.0" styleClass="input" />
+    <PasswordField fx:id="passwordField" promptText="Password" maxWidth="250.0" styleClass="input" />
+
+    <Label fx:id="statusLabel" text="" styleClass="status" />
+
+    <Button fx:id="loginButton" text="Log In" onAction="#onLogin" maxWidth="250.0" styleClass="submit" />
+
+    <Hyperlink fx:id="toRegisterLink" text="Register"
+               onAction="#goToRegister" styleClass="link" />
+
+</VBox>

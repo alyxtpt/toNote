@@ -30,7 +30,7 @@ public class UserPersistenceHandler extends SqliteHandler {
    * @param user the user to add
    * @return the ID of the added user, or -1 if the user was not added successfully
    */
-  public int addUser(User user) {
+  private int addUser(User user) {
     if (user == null) {
       return -1;
     }
@@ -107,5 +107,36 @@ public class UserPersistenceHandler extends SqliteHandler {
       System.out.println("An error occurred while deleting a user: " + e.getMessage());
     }
     return false;
+  }
+
+  /**
+   * Attempts to log in with given email and password.
+   *
+   * @param email the email from login
+   * @param password the password from login
+   * @return true if the user is logged in successfully
+   */
+  public boolean login(String email, char[] password) {
+    User user = getUserByEmail(email);
+
+    return user.comparePassword(password);
+  }
+
+  /**
+   * Registers a new user.
+   *
+   * @param email the email from registration
+   * @param password the password from registration
+   * @return true if the user was registered successfully
+   */
+  public boolean register(String email, char[] password) {
+    User newUser = new User(email, password);
+    int userId = addUser(newUser);
+
+    if (userId == -1) {
+      return false;
+    }
+
+    return true;
   }
 }

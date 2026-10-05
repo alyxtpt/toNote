@@ -132,4 +132,14 @@ public class UserTest {
 
     Assertions.assertEquals(1, user.getPinnedIds().size());
   }
+
+  @Test
+  public void testComparePasswords() {
+    User user = makeUser();
+    String correctPassword = "password";
+    String wrongPassword = "wrongPassword";
+
+    Assertions.assertFalse(user.comparePassword(wrongPassword.toCharArray()));
+    Assertions.assertTrue(user.comparePassword(correctPassword.toCharArray()));
+  }
 }

@@ -11,45 +11,55 @@ public class UserPersistenceHandlerTest {
       new UserPersistenceHandler(
           Path.of(System.getProperty("user.home"), ".tonote", "test.db"), true);
 
-  private User makeUser() {
-    User user = new User("user1@example.com", "password".toCharArray());
-    return user;
+  private boolean makeUser() {
+    return userPersistenceHandler.register("user1@example.com", "password".toCharArray());
   }
 
   @Test
   public void testAddAndGetUser() {
     // Assign ID to user and add to database
-    User user = makeUser();
-    int userId = userPersistenceHandler.addUser(user);
-    Assertions.assertNotEquals(-1, userId);
-    Assertions.assertEquals(userId, user.getId());
+    boolean user = makeUser();
+    Assertions.assertTrue(user);
 
-    User retrievedUser = userPersistenceHandler.getUserByEmail(user.getEmail());
+    User retrievedUser = userPersistenceHandler.getUserByEmail("user1@example.com");
     Assertions.assertNotNull(retrievedUser);
-    Assertions.assertEquals(user.getId(), retrievedUser.getId());
-    Assertions.assertEquals(user.getEmail(), retrievedUser.getEmail());
-    Assertions.assertEquals(user.getPasswordHash(), retrievedUser.getPasswordHash());
-    Assertions.assertEquals(user.getCreatedAt(), retrievedUser.getCreatedAt());
-  }
-
-  @Test
-  public void testAddNullUser() {
-    int userId = userPersistenceHandler.addUser(null);
-    Assertions.assertEquals(-1, userId);
+    Assertions.assertEquals(3, retrievedUser.getId());
+    Assertions.assertEquals("user1@example.com", retrievedUser.getEmail());
   }
 
   @Test
   public void testDeleteUser() {
-    User user = makeUser();
-    int userId = userPersistenceHandler.addUser(user);
-    Assertions.assertNotEquals(-1, userId);
+    boolean user = makeUser();
+    Assertions.assertTrue(user);
 
-    boolean deleted = userPersistenceHandler.deleteUserByEmail(user.getEmail());
+    boolean deleted = userPersistenceHandler.deleteUserByEmail("user1@example.com");
     Assertions.assertTrue(deleted);
 
-    Assertions.assertFalse(userPersistenceHandler.deleteUserByEmail(user.getEmail()));
+    Assertions.assertFalse(userPersistenceHandler.deleteUserByEmail("user1@example.com"));
 
-    User retrievedUser = userPersistenceHandler.getUserByEmail(user.getEmail());
+    User retrievedUser = userPersistenceHandler.getUserByEmail("user1@example.com");
     Assertions.assertNull(retrievedUser);
+  }
+
+  @Test
+  public void testLogin() {
+    boolean user = makeUser();
+    Assertions.assertTrue(user);
+
+    Assertions.assertFalse(
+        userPersistenceHandler.login("user1@example.com", "wrongPassword".toCharArray()));
+    Assertions.assertTrue(
+        userPersistenceHandler.login("user1@example.com", "password".toCharArray()));
+  }
+
+  @Test
+  public void testRegister() {
+    boolean user = makeUser();
+    Assertions.assertTrue(user);
+
+    Assertions.assertFalse(
+        userPersistenceHandler.register("user1@example.com", "password".toCharArray()));
+    Assertions.assertTrue(
+        userPersistenceHandler.register("new-user@example.com", "password".toCharArray()));
   }
 }

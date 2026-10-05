@@ -1,0 +1,13 @@
+.panel {
+  -fx-background-color: #b4befe;
+}
+
+.title {
+  -fx-font-size: 36px;
+  -fx-text-fill: white;
+  -fx-font-weight: bold;
+}
+
+.slogan {
+  -fx-text-fill: black;
+}

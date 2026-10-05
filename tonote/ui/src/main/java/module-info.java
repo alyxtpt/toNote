@@ -4,6 +4,7 @@ module ui {
   requires core;
   requires persistence;
   requires javafx.graphics;
+  requires javafx.base;
 
   opens ui to
       javafx.fxml,

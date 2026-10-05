@@ -10,11 +10,13 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.shape.SVGPath?>
 
 <BorderPane xmlns="http://javafx.com/javafx"
   xmlns:fx="http://javafx.com/fxml"
   fx:controller="ui.NoteController"
-  stylesheets="@styles.css"
+  stylesheets="@noteStyles.css"
   prefWidth="900" prefHeight="600">
 
   <left>
@@ -24,14 +26,17 @@
       </padding>
 
       <ToolBar styleClass="toolbar">
-        <Button fx:id="newNoteButton" text="New" styleClass="new-button" onAction="#onNewNote" />
-        <Button fx:id="deleteNoteButton" text="Delete" styleClass="delete-button"
-          onAction="#onDeleteNote" />
+        <Button fx:id="avatar" styleClass="avatar" onAction="#onAvatarClick">
+          <graphic>
+            <SVGPath styleClass="avatar-icon" content="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2 M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" />
+          </graphic>
+        </Button>
 
         <HBox HBox.hgrow="ALWAYS" />
 
-        <Button fx:id="pinNoteButton" text="Pin" styleClass="pin-button" onAction="#onTogglePin"
-          visible="false" managed="false" />
+        <Button fx:id="newNoteButton" text="New" styleClass="new-button" onAction="#onNewNote" />
+        <Button fx:id="deleteNoteButton" text="Delete" styleClass="delete-button" onAction="#onDeleteNote" />
+        <Button fx:id="pinNoteButton" text="Pin" styleClass="pin-button" onAction="#onTogglePin" visible="false" managed="false" />
       </ToolBar>
 
       <Label text="Pinned" styleClass="section-header" />

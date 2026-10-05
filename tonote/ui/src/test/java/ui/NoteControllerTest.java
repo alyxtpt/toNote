@@ -47,16 +47,18 @@ public class NoteControllerTest extends ApplicationTest {
     userPersistenceHandler = new UserPersistenceHandler(testPath, true);
     notePersistenceHandler = new NotePersistenceHandler(testPath, true);
     pinsPersistenceHandler = new PinsPersistenceHandler(testPath, true);
-    user = userPersistenceHandler.getUserByEmail("user1@stud.ntnu.no");
 
     clearUserData();
 
-    NoteController controller =
-        new NoteController(notePersistenceHandler, pinsPersistenceHandler, userPersistenceHandler);
+    user = userPersistenceHandler.getUserByEmail("user1@stud.ntnu.no");
+
+    NoteController controller = new NoteController(notePersistenceHandler, pinsPersistenceHandler);
 
     FXMLLoader loader = new FXMLLoader(getClass().getResource("/ui/Note.fxml"));
     loader.setControllerFactory(type -> controller);
     Parent root = loader.load();
+
+    controller.setUser(user);
 
     notesListView = (ListView<Note>) root.lookup("#notesListView");
     pinnedNotesListView = (ListView<Note>) root.lookup("#pinnedNotesListView");
@@ -224,5 +226,19 @@ public class NoteControllerTest extends ApplicationTest {
 
     Assertions.assertFalse(persistedPinIds().contains(noteId));
     Assertions.assertNull(notePersistenceHandler.getNoteById(noteId));
+  }
+
+  @Test
+  public void testLogOut() {
+    clickOn("#avatar");
+
+    Assertions.assertEquals(
+        "Email: user1@stud.ntnu.no", lookup("#emailLabel").queryLabeled().getText());
+    Assertions.assertEquals(
+        "Created at: 01 Jan 2026", lookup("#createdAtLabel").queryLabeled().getText());
+
+    clickOn("#logOutButton");
+
+    Assertions.assertTrue(lookup("#login").tryQuery().isPresent());
   }
 }

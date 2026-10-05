@@ -1,0 +1,36 @@
+.root {
+  -fx-background-color: white;
+}
+
+.title {
+  -fx-font-size: 20px;
+  -fx-font-weight: 600;
+  -fx-text-fill: black;
+}
+
+.input {
+  -fx-background-radius: 20px;
+  -fx-border-width: 0;
+}
+
+.submit {
+  -fx-background-color: #7ecf63;
+  -fx-text-fill: white;
+  -fx-cursor: hand;
+  -fx-border-radius: 10px;
+}
+
+.submit:disabled {
+  -fx-background-color: #a6da95;
+  -fx-opacity: 100%;
+  -fx-text-fill: white;
+}
+
+.link {
+  -fx-border-color: transparent;
+}
+
+.status {
+  -fx-text-fill: red;
+  -fx-font-weight: 600;
+}

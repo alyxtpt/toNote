@@ -2,10 +2,10 @@ package ui;
 
 import core.Note;
 import core.User;
-import java.nio.file.Path;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -14,12 +14,12 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.stage.Popup;
 import persistence.NotePersistenceHandler;
 import persistence.PinsPersistenceHandler;
-import persistence.UserPersistenceHandler;
 
 /** The controller class for the Note.fxml view. */
-public class NoteController {
+public class NoteController extends SuperController {
   @FXML private ListView<Note> notesListView;
   @FXML private ListView<Note> pinnedNotesListView;
 
@@ -28,6 +28,8 @@ public class NoteController {
   @FXML private Label createdLabel;
   @FXML private Label updatedLabel;
   @FXML private Button pinNoteButton;
+  @FXML private Button logOutButton;
+  @FXML private Button avatar;
 
   private ObservableList<Note> notes = FXCollections.observableArrayList();
   private ObservableList<Note> pinnedNotes = FXCollections.observableArrayList();
@@ -35,23 +37,16 @@ public class NoteController {
   private User user;
   private boolean updatingEditor = false;
 
-  private NotePersistenceHandler notePersistenceHandler = new NotePersistenceHandler();
-  private PinsPersistenceHandler pinsPersistenceHandler = new PinsPersistenceHandler();
-  private static UserPersistenceHandler userPersistenceHandler =
-      new UserPersistenceHandler(
-          Path.of(System.getProperty("user.home"), ".tonote", "tonote.db"),
-          true); // Temporary data due to no login
+  private NotePersistenceHandler notePersistenceHandler;
+  private PinsPersistenceHandler pinsPersistenceHandler;
 
   private DateTimeFormatter dateTimeFormatter =
-      DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm").withZone(ZoneId.systemDefault());
+      DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm", Locale.ENGLISH)
+          .withZone(ZoneId.systemDefault());
 
   /** Creates a new NoteController using the default persistence location. */
   public NoteController() {
-    this(
-        new NotePersistenceHandler(),
-        new PinsPersistenceHandler(),
-        userPersistenceHandler); // Temporary data due to no login
-    ;
+    this(new NotePersistenceHandler(), new PinsPersistenceHandler());
   }
 
   /**
@@ -62,29 +57,14 @@ public class NoteController {
    */
   public NoteController(
       NotePersistenceHandler notePersistenceHandler,
-      PinsPersistenceHandler pinsPersistenceHandler,
-      UserPersistenceHandler userPersistenceHandler) {
+      PinsPersistenceHandler pinsPersistenceHandler) {
     this.notePersistenceHandler = notePersistenceHandler;
     this.pinsPersistenceHandler = pinsPersistenceHandler;
-    this.user = userPersistenceHandler.getUserByEmail("user1@stud.ntnu.no");
   }
 
   /** Initializes the notes list and the note-taking interface. */
   @FXML
   public void initialize() {
-    List<Integer> pinnedIds = user.getPinnedIds();
-
-    for (Note note : user.getNoteList()) {
-      if (pinnedIds.contains(note.getId())) {
-        pinnedNotes.add(note);
-      } else {
-        notes.add(note);
-      }
-    }
-
-    notesListView.setItems(notes);
-    pinnedNotesListView.setItems(pinnedNotes);
-
     notesListView
         .getSelectionModel()
         .selectedItemProperty()
@@ -216,6 +196,28 @@ public class NoteController {
     updatePinButton(selected);
   }
 
+  /** Switches to Main.fxml when logging out. */
+  @FXML
+  private void onLogout() {
+    super.setScene("Main", titleField.getScene());
+  }
+
+  /** Creates a popup window when clicking on avatar. */
+  @FXML
+  private void onAvatarClick() {
+    super.newPopup(
+        "UserPopup",
+        avatar.getScene().getWindow(),
+        (UserPopupController controller, Popup popup) -> {
+          controller.setUser(user);
+          controller.setOnLogout(
+              () -> {
+                popup.hide();
+                onLogout();
+              });
+        });
+  }
+
   /**
    * Returns the currently selected note from either list view. Priority is given to the pinned
    * notes list. If no pinned note is selected, the selection from the regular notes list is
@@ -260,7 +262,7 @@ public class NoteController {
   /**
    * This method updates the title, content and date times on the note editor.
    *
-   * @param note - The note to show
+   * @param note The note to show
    */
   private void showNote(Note note) {
     updatingEditor = true;
@@ -276,5 +278,30 @@ public class NoteController {
       updatedLabel.setText("Updated: " + dateTimeFormatter.format(note.getUpdatedAt()));
     }
     updatingEditor = false;
+  }
+
+  /**
+   * This method sets the user field to the user that has logged in.
+   *
+   * @param user The user that has logged in
+   */
+  public void setUser(User user) {
+    this.user = user;
+
+    notes.clear();
+    pinnedNotes.clear();
+
+    List<Integer> pinnedIds = user.getPinnedIds();
+
+    for (Note note : user.getNoteList()) {
+      if (pinnedIds.contains(note.getId())) {
+        pinnedNotes.add(note);
+      } else {
+        notes.add(note);
+      }
+    }
+
+    notesListView.setItems(notes);
+    pinnedNotesListView.setItems(pinnedNotes);
   }
 }
