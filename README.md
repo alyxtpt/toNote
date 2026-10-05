@@ -19,66 +19,74 @@ The file structure is as shown in the diagram under "File structure".
 
 ### Instructions
 
-- Before running anything, move into the toNote directory (`cd toNote`) and build the project with `mvn clean install`.
+- Before running anything, move into the toNote directory (`cd tonote`) and build the project with `mvn clean install`.
+  - NOTE: MacOS users may find issues with the TestFX library. By running the tests in headless mode this issue is resolved. `mvn clean install -Pheadless`
 - Once the build completes, switch to the ui directory (`cd ui`) and launch the application by running `mvn javafx:run`.
+  - Alternatively, to avoid running two commands you can run the application directly from `/tonote` by running `mvn -pl ui javafx:run`
 - All tests in the project can be executed from the toNote directory using `mvn test`.
-- For an aggregated test coverage report, you may run `mvn clean verify` from the toNote directory. This report can be found at `tonote/coverage-report/target/site/jacoco-aggregate/index.html`.
 - After running `mvn test`, you can run `mvn jacoco:report` from a module's directory to produce individual module test coverage reports. These test coverage reports can be found at `tonote/{module}/target/site/jacoco/index.html`.
-- For example, the core test coverage report can be found at `tonote/core/target/site/jacoco/index.html`.
-- The current project's aggregated test coverage results can be found at https://pages.git.ntnu.no/IT1901-2026-groups/gr2601/.
+  - For example, the core test coverage report can be found at `tonote/core/target/site/jacoco/index.html`.
+- For an aggregated test coverage report, you may run `mvn clean verify` from the toNote directory. This report can be found at `tonote/coverage-report/target/site/jacoco-aggregate/index.html`.
+- The project's live aggregated test coverage results can be found [here](https://pages.git.ntnu.no/IT1901-2026-groups/gr2601/).
 
 ### Requirements
 
-- Java version: 21.0.12.1
-- Maven version: 3.9.16
+| Name  | Version   |
+| ----- | --------- |
+| Java  | 21.0.12.1 |
+| Maven | 3.9.16    |
 
 ### Dependencies
 
-- JavaFX version: 21
-- JUnit version: 5.12.2
-- TestFX version 4.0.18
-- Hamcrest version 3.0
+| Name        | Version |
+| ----------- | ------- |
+| JavaFX      | 21      |
+| JUnit       | 5.12.2  |
+| TestFX      | 4.0.18  |
+| Checkstyle  | 14.1.0  |
+| SpotBugs    | 4.8.6.6 |
+| JaCoCo      | 0.8.15  |
+| SQLite JDBC | 3.53.40 |
+| Spotless    | 3.10.2  |
 
 ### File structure
 
 ```
-└───gr2601
-    └───tonote
-        ├───config
-        │   └───checkstyle
-        ├───core
-        │   ├───src
-        │       ├───main
-        │       │   └───java
-        │       │       └───core
-        │       │           - The Note, NoteList and User classes are in this package.
-        │       └───test
-        │           └───java
-        │               └───core
-        │                   - Testfiles for the core module are located here
-        ├───persistence
-        │   ├───src
-        │       ├───main
-        │       │   └───java
-        │       │       └───persistence
-        │       │           - The file handling is located here
-        │       └───test
-        │           └───java
-        │               └───persistence
-        ├───ui
-        │  │
-        │  ├───src
-        │      ├───main
-        │      │   ├───java
-        │      │   │   └───ui
-        │      │   │       - The controller used in the project is located here.
-        │      │   │
-        │      │   └───resources
-        │      │       └───ui
-        │      └───test
-        │          └───java
-        │              └───ui
-        │
-        ├───coverage-report
-            - The JaCoCo test coverage is located here.
+└── tonote
+    ├── config
+    │   ├── checkstyle
+    │   └── spotbugs
+    ├── core
+    │   └── src
+    │       ├── main
+    │       │   └── java
+    │       │       ├── core: Note, NoteList & User
+    │       │       └── security: PasswordAuthentication
+    │       └── test
+    │           └── java
+    │               - Testfiles for core and security
+    │
+    ├── persistence
+    │   └── src
+    │       ├── main
+    │       │   ├── java
+    │       │   │   ├── db: SqliteHandler
+    │       │   │   └── persistence: Note-, Pins- & UserPersistenceHandler
+    │       └── test
+    │           └── java
+    │               └── persistence
+    │                   - Testfiles for db and persistence
+    └── ui
+        └── src
+            ├── main
+            │   ├── java
+            │   │   └── ui: Main-, Login-, Register- & NoteController
+            │   ├── resources
+            │   │   └── ui
+            │           - FXML and style.css files
+            └── test
+                └── java
+                    └── ui
+                        - Testfiles for the controllers
+
 ```
