@@ -2,14 +2,14 @@ package persistence;
 
 import core.Note;
 import java.nio.file.Path;
+import java.sql.DriverManager;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /** A test class for the NotePersistenceHandler. */
 public class NotePersistenceHandlerTest {
-  private NotePersistenceHandler notePersistenceHandler =
-      new NotePersistenceHandler(
-          Path.of(System.getProperty("user.home"), ".tonote", "test.db"), true);
+  private static final Path dbPath = Path.of(System.getProperty("user.home"), ".tonote", "test.db");
+  private NotePersistenceHandler notePersistenceHandler = new NotePersistenceHandler(dbPath, true);
 
   /** Creates a new note for testing. */
   public Note makeNote() {
@@ -18,6 +18,17 @@ public class NotePersistenceHandlerTest {
     note.setContent("This is a test note.");
     note.setAuthorId(1);
     return note;
+  }
+
+  /** Deinitializes the test environment. Used for testing failure scenarios. */
+  public void deinitialize() {
+    try (var conn =
+            DriverManager.getConnection(String.format("jdbc:sqlite:%s", dbPath.toAbsolutePath()));
+        var stmt = conn.createStatement()) {
+      stmt.execute("DROP TABLE IF EXISTS notes");
+    } catch (Exception e) {
+      Assertions.fail("Failed to deinitialize the test environment: " + e.getMessage());
+    }
   }
 
   @Test
@@ -47,6 +58,10 @@ public class NotePersistenceHandlerTest {
     Assertions.assertEquals(note.getContent(), loadedNote.getContent());
     Assertions.assertEquals(note.getCreatedAt(), loadedNote.getCreatedAt());
     Assertions.assertEquals(note.getUpdatedAt(), loadedNote.getUpdatedAt());
+
+    // Test invalid input
+    Assertions.assertNull(notePersistenceHandler.getNoteById(-1));
+
     notePersistenceHandler.resetDatabase(true);
   }
 
@@ -58,7 +73,10 @@ public class NotePersistenceHandlerTest {
     Note loadedNote = notePersistenceHandler.getNoteById(note.getId());
     Assertions.assertNull(loadedNote);
 
+    // Test double deletion and invalid input
+    Assertions.assertFalse(notePersistenceHandler.deleteNote(note));
     Assertions.assertFalse(notePersistenceHandler.deleteNote(null));
+
     notePersistenceHandler.resetDatabase(true);
   }
 
@@ -78,7 +96,10 @@ public class NotePersistenceHandlerTest {
     Assertions.assertEquals(note.getCreatedAt(), loadedNote.getCreatedAt());
     Assertions.assertEquals(note.getUpdatedAt(), loadedNote.getUpdatedAt());
 
+    // Test invalid input
     Assertions.assertFalse(notePersistenceHandler.updateNote(null));
+    Assertions.assertFalse(notePersistenceHandler.updateNote(makeNote()));
+
     notePersistenceHandler.resetDatabase(true);
   }
 
@@ -93,6 +114,20 @@ public class NotePersistenceHandlerTest {
         4, notes.size()); // 2 notes from the test database + 2 notes added in this test
     Assertions.assertTrue(notes.contains(note1));
     Assertions.assertTrue(notes.contains(note2));
+    notePersistenceHandler.resetDatabase(true);
+  }
+
+  @Test
+  public void testSqlExceptionHandling() {
+    deinitialize();
+    Note note = makeNote();
+    Assertions.assertEquals(-1, notePersistenceHandler.addNote(note));
+    Assertions.assertNull(notePersistenceHandler.getNoteById(1));
+    Assertions.assertFalse(notePersistenceHandler.updateNote(note));
+    Assertions.assertFalse(notePersistenceHandler.deleteNote(note));
+    var notes = notePersistenceHandler.getNotesByAuthorId(note.getAuthorId());
+    Assertions.assertEquals(0, notes.size());
+
     notePersistenceHandler.resetDatabase(true);
   }
 }

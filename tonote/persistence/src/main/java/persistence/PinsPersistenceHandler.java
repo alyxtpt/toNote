@@ -2,6 +2,7 @@ package persistence;
 
 import db.SqliteHandler;
 import java.nio.file.Path;
+import java.sql.SQLException;
 import java.util.ArrayList;
 
 /** A class for handling the persistence of pinned notes. */
@@ -40,7 +41,7 @@ public final class PinsPersistenceHandler extends SqliteHandler {
       stmt.setInt(2, userId);
       int rowsAffected = stmt.executeUpdate();
       return rowsAffected > 0;
-    } catch (Exception e) {
+    } catch (SQLException e) {
       System.out.println("An error occurred while writing a pin: " + e.getMessage());
     }
     return false;
@@ -74,7 +75,7 @@ public final class PinsPersistenceHandler extends SqliteHandler {
           pinnedIds.add(rs.getInt("note_id"));
         }
       }
-    } catch (Exception e) {
+    } catch (SQLException e) {
       System.out.println("An error occurred while retrieving pinned notes: " + e.getMessage());
     }
     return pinnedIds;
@@ -99,7 +100,7 @@ public final class PinsPersistenceHandler extends SqliteHandler {
       try (var rs = stmt.executeQuery()) {
         return rs.next();
       }
-    } catch (Exception e) {
+    } catch (SQLException e) {
       System.out.println("An error occurred while checking if a note is pinned: " + e.getMessage());
     }
     return false;
@@ -123,7 +124,7 @@ public final class PinsPersistenceHandler extends SqliteHandler {
       stmt.setInt(2, userId);
       int rowsAffected = stmt.executeUpdate();
       return rowsAffected > 0;
-    } catch (Exception e) {
+    } catch (SQLException e) {
       System.out.println("An error occurred while removing a pin: " + e.getMessage());
     }
     return false;

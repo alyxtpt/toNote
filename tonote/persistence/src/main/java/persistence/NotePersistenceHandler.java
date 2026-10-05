@@ -4,6 +4,7 @@ import core.Note;
 import core.NoteList;
 import db.SqliteHandler;
 import java.nio.file.Path;
+import java.sql.SQLException;
 import java.time.Instant;
 
 /** A class for handling the persistence of notes. */
@@ -51,10 +52,9 @@ public final class NotePersistenceHandler extends SqliteHandler {
           return noteId;
         }
       }
-    } catch (Exception e) {
+    } catch (SQLException e) {
       System.out.println("An error occurred while adding a note: " + e.getMessage());
     }
-
     return -1;
   }
 
@@ -88,7 +88,7 @@ public final class NotePersistenceHandler extends SqliteHandler {
           return note;
         }
       }
-    } catch (Exception e) {
+    } catch (SQLException e) {
       System.out.println("An error occurred while retrieving a note:" + e.getMessage());
     }
     return null;
@@ -126,7 +126,7 @@ public final class NotePersistenceHandler extends SqliteHandler {
           noteList.addNote(note);
         }
       }
-    } catch (Exception e) {
+    } catch (SQLException e) {
       System.out.println(
           "An error occurred while retrieving notes by author ID: " + e.getMessage());
     }
@@ -154,7 +154,7 @@ public final class NotePersistenceHandler extends SqliteHandler {
       stmt.setInt(4, note.getId());
       int rowsAffected = stmt.executeUpdate();
       return rowsAffected > 0;
-    } catch (Exception e) {
+    } catch (SQLException e) {
       System.out.println("An error occurred while updating a note: " + e.getMessage());
     }
     return false;
@@ -176,7 +176,7 @@ public final class NotePersistenceHandler extends SqliteHandler {
       stmt.setInt(1, note.getId());
       int rowsAffected = stmt.executeUpdate();
       return rowsAffected > 0;
-    } catch (Exception e) {
+    } catch (SQLException e) {
       System.out.println("An error occurred while deleting a note: " + e.getMessage());
     }
     return false;

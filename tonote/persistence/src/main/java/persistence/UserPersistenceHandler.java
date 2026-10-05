@@ -31,10 +31,6 @@ public class UserPersistenceHandler extends SqliteHandler {
    * @return the ID of the added user, or -1 if the user was not added successfully
    */
   private int addUser(User user) {
-    if (user == null) {
-      return -1;
-    }
-
     String sql =
         "INSERT INTO users (email, password_hash, created_at) VALUES (?, ?, ?) RETURNING id";
 

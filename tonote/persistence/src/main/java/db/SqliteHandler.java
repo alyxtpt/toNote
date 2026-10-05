@@ -126,7 +126,7 @@ public abstract class SqliteHandler {
       stmt.execute("DROP TABLE IF EXISTS notes");
       stmt.execute("DROP TABLE IF EXISTS users");
       stmt.execute("DROP TABLE IF EXISTS pins");
-    } catch (SQLException e) {
+    } catch (Exception e) {
       System.out.println("An error occurred while resetting the database: " + e.getMessage());
       return;
     }
