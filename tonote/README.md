@@ -99,3 +99,16 @@ Me and my brother are sharing the same family computer and we are both avid user
 - The user can only see and manage the logged in account's notes
 
 ![User story 3](../docs/assets/diagrams/images/seqDiagramUS3.png)
+
+### User story 4: Searching, filtering and sorting
+
+After some time, I realized that I had some old note contents I wanted to look at again, but they are so far down that they are impossible to find.
+
+> **As a user, I want to be able to search, filter and sort my notes, so that my notes become easier to find**
+
+#### Acceptance criteria
+
+- The user can search for notes by title and content
+- The user can filter notes by created or updated before, after and during dates
+- The user can sort notes by title, creation time and update time
+- The user can sort in both ascending and descending order
