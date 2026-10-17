@@ -10,7 +10,6 @@ public class NoteListTest {
   @Test
   public void testConstructor() {
     NoteList noteList = new NoteList();
-    Assertions.assertEquals(0, noteList.getId());
     Assertions.assertEquals(0, noteList.size());
   }
 

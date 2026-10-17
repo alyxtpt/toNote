@@ -37,7 +37,7 @@ public final class PasswordAuthentication {
 
   private static final Pattern layout = Pattern.compile("\\$31\\$(\\d\\d?)\\$(.{43})");
 
-  private final SecureRandom random;
+  private static final SecureRandom random = new SecureRandom();
 
   private final int cost;
 
@@ -54,7 +54,6 @@ public final class PasswordAuthentication {
   public PasswordAuthentication(int cost) {
     iterations(cost); /* Validate cost */
     this.cost = cost;
-    this.random = new SecureRandom();
   }
 
   /**

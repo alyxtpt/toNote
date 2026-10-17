@@ -2,7 +2,7 @@ package ui;
 
 import core.Note;
 import core.User;
-import java.nio.file.Path;
+import dataaccess.DirectToNoteAccess;
 import java.util.List;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -16,9 +16,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.testfx.framework.junit5.ApplicationTest;
-import persistence.NotePersistenceHandler;
-import persistence.PinsPersistenceHandler;
-import persistence.UserPersistenceHandler;
 
 /** UI tests for {@link NoteController}. */
 public class NoteControllerTest extends ApplicationTest {
@@ -26,11 +23,7 @@ public class NoteControllerTest extends ApplicationTest {
   private ListView<Note> pinnedNotesListView;
   private TextField titleField;
   private TextArea contentArea;
-  private NotePersistenceHandler notePersistenceHandler;
-  private PinsPersistenceHandler pinsPersistenceHandler;
-  private UserPersistenceHandler userPersistenceHandler;
   private User user;
-  private final Path testPath = Path.of(System.getProperty("user.home"), ".tonote", "test.db");
 
   /**
    * This method will set up the application for headless mode.
@@ -44,15 +37,11 @@ public class NoteControllerTest extends ApplicationTest {
 
   @Override
   public void start(Stage stage) throws Exception {
-    userPersistenceHandler = new UserPersistenceHandler(testPath, true);
-    notePersistenceHandler = new NotePersistenceHandler(testPath, true);
-    pinsPersistenceHandler = new PinsPersistenceHandler(testPath, true);
+    NoteController.setToNoteAccess(new DirectToNoteAccess(true));
 
-    clearUserData();
+    clearAndSetUserData();
 
-    user = userPersistenceHandler.getUserByEmail("user1@stud.ntnu.no");
-
-    NoteController controller = new NoteController(notePersistenceHandler, pinsPersistenceHandler);
+    NoteController controller = new NoteController();
 
     FXMLLoader loader = new FXMLLoader(getClass().getResource("/ui/Note.fxml"));
     loader.setControllerFactory(type -> controller);
@@ -72,21 +61,26 @@ public class NoteControllerTest extends ApplicationTest {
   /** Resets the test database so no data is left behind after each test. */
   @AfterEach
   public void cleanup() {
-    clearUserData();
+    clearAndSetUserData();
   }
 
-  private void clearUserData() {
-    User currentUser = userPersistenceHandler.getUserByEmail("user1@stud.ntnu.no");
-    for (int pinnedId : currentUser.getPinnedIds()) {
-      pinsPersistenceHandler.removePin(pinnedId, currentUser.getId());
+  private void clearAndSetUserData() {
+    User persistedUser =
+        NoteController.toNoteAccess.login("user1@stud.ntnu.no", "password1".toCharArray());
+    for (int pinnedId : persistedUser.getPinnedIds()) {
+      NoteController.toNoteAccess.removePin(pinnedId, persistedUser.getId());
     }
-    for (Note note : currentUser.getNoteList()) {
-      notePersistenceHandler.deleteNote(note);
+    for (Note note : persistedUser.getNoteList()) {
+      NoteController.toNoteAccess.deleteNote(note);
     }
+
+    user = NoteController.toNoteAccess.login("user1@stud.ntnu.no", "password1".toCharArray());
   }
 
   private List<Integer> persistedPinIds() {
-    return pinsPersistenceHandler.getPinnedIdsByUserId(user.getId());
+    User persistedUser =
+        NoteController.toNoteAccess.login("user1@stud.ntnu.no", "password1".toCharArray());
+    return persistedUser.getPinnedIds();
   }
 
   @Test
@@ -181,11 +175,17 @@ public class NoteControllerTest extends ApplicationTest {
     write("This content should be persisted");
 
     int noteId = notesListView.getItems().get(0).getId();
-    Note savedNote = notePersistenceHandler.getNoteById(noteId);
+    User updatedUser =
+        NoteController.toNoteAccess.login("user1@stud.ntnu.no", "password1".toCharArray());
+    Note savedNote =
+        updatedUser.getNoteList().getNotes().stream()
+            .filter(n -> n.getId() == noteId)
+            .findFirst()
+            .orElse(null);
 
     Assertions.assertEquals("Persisted title", savedNote.getTitle());
     Assertions.assertEquals("This content should be persisted", savedNote.getContent());
-    Assertions.assertEquals(user.getId(), savedNote.getAuthorId());
+    Assertions.assertEquals(updatedUser.getId(), savedNote.getAuthorId());
   }
 
   @Test
@@ -225,7 +225,13 @@ public class NoteControllerTest extends ApplicationTest {
     clickOn("#deleteNoteButton");
 
     Assertions.assertFalse(persistedPinIds().contains(noteId));
-    Assertions.assertNull(notePersistenceHandler.getNoteById(noteId));
+    User persistedUser =
+        NoteController.toNoteAccess.login("user1@stud.ntnu.no", "password1".toCharArray());
+    Assertions.assertNull(
+        persistedUser.getNoteList().getNotes().stream()
+            .filter(n -> n.getId() == noteId)
+            .findFirst()
+            .orElse(null));
   }
 
   @Test

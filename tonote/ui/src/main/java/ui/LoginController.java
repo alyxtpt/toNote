@@ -7,7 +7,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import persistence.UserPersistenceHandler;
 
 /** The controller class for the Login.fxml. */
 public class LoginController extends SuperController {
@@ -17,7 +16,6 @@ public class LoginController extends SuperController {
   @FXML private Label statusLabel;
 
   private MainController mainController;
-  private UserPersistenceHandler userPersistenceHandler = new UserPersistenceHandler();
 
   /** Initializes the login form. */
   @FXML
@@ -32,21 +30,12 @@ public class LoginController extends SuperController {
     this.mainController = mainController;
   }
 
-  /** Replaces the UserPersistenceHandler, used for tests. */
-  public void setUserPersistenceHandler(UserPersistenceHandler userPersistenceHandler) {
-    this.userPersistenceHandler = userPersistenceHandler;
-  }
-
   @FXML
   private void onLogin() {
-    User user = userPersistenceHandler.getUserByEmail(emailField.getText());
+    User user =
+        LoginController.toNoteAccess.login(
+            emailField.getText(), passwordField.getText().toCharArray());
     if (user == null) {
-      displayStatusLabel(false);
-      return;
-    }
-
-    if (!userPersistenceHandler.login(
-        emailField.getText(), passwordField.getText().toCharArray())) {
       displayStatusLabel(false);
       return;
     }

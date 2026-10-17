@@ -15,8 +15,6 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.stage.Popup;
-import persistence.NotePersistenceHandler;
-import persistence.PinsPersistenceHandler;
 
 /** The controller class for the Note.fxml view. */
 public class NoteController extends SuperController {
@@ -37,30 +35,9 @@ public class NoteController extends SuperController {
   private User user;
   private boolean updatingEditor = false;
 
-  private NotePersistenceHandler notePersistenceHandler;
-  private PinsPersistenceHandler pinsPersistenceHandler;
-
   private DateTimeFormatter dateTimeFormatter =
       DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm", Locale.ENGLISH)
           .withZone(ZoneId.systemDefault());
-
-  /** Creates a new NoteController using the default persistence location. */
-  public NoteController() {
-    this(new NotePersistenceHandler(), new PinsPersistenceHandler());
-  }
-
-  /**
-   * Creates a new NoteController using the given persistence handlers.
-   *
-   * @param notePersistenceHandler the note persistence handler to use
-   * @param pinsPersistenceHandler the pinned note persistence handler to use
-   */
-  public NoteController(
-      NotePersistenceHandler notePersistenceHandler,
-      PinsPersistenceHandler pinsPersistenceHandler) {
-    this.notePersistenceHandler = notePersistenceHandler;
-    this.pinsPersistenceHandler = pinsPersistenceHandler;
-  }
 
   /** Initializes the notes list and the note-taking interface. */
   @FXML
@@ -102,7 +79,7 @@ public class NoteController extends SuperController {
               }
               selected.setTitle(newTitle);
               updatedLabel.setText("Updated: " + dateTimeFormatter.format(selected.getUpdatedAt()));
-              notePersistenceHandler.updateNote(selected);
+              NoteController.toNoteAccess.updateNote(selected);
               notesListView.refresh();
               pinnedNotesListView.refresh();
             });
@@ -120,7 +97,7 @@ public class NoteController extends SuperController {
               }
               selected.setContent(newContent);
               updatedLabel.setText("Updated: " + dateTimeFormatter.format(selected.getUpdatedAt()));
-              notePersistenceHandler.updateNote(selected);
+              NoteController.toNoteAccess.updateNote(selected);
               notesListView.refresh();
               pinnedNotesListView.refresh();
             });
@@ -134,7 +111,7 @@ public class NoteController extends SuperController {
     Note note = new Note(user.getId());
     user.addNote(note);
     notes.add(note);
-    notePersistenceHandler.addNote(note);
+    NoteController.toNoteAccess.addNote(note);
 
     pinnedNotesListView.getSelectionModel().clearSelection();
     notesListView.getSelectionModel().select(note);
@@ -154,12 +131,12 @@ public class NoteController extends SuperController {
     if (isPinned(selected)) {
       user.removePinnedNote(selected);
       pinnedNotes.remove(selected);
-      pinsPersistenceHandler.removePin(selected.getId(), user.getId());
+      NoteController.toNoteAccess.removePin(selected.getId(), user.getId());
     } else {
       notes.remove(selected);
     }
 
-    notePersistenceHandler.deleteNote(selected);
+    NoteController.toNoteAccess.deleteNote(selected);
 
     notesListView.getSelectionModel().clearSelection();
     pinnedNotesListView.getSelectionModel().clearSelection();
@@ -179,7 +156,7 @@ public class NoteController extends SuperController {
       user.removePinnedNote(selected);
       pinnedNotes.remove(selected);
       notes.add(selected);
-      pinsPersistenceHandler.removePin(selected.getId(), user.getId());
+      NoteController.toNoteAccess.removePin(selected.getId(), user.getId());
 
       pinnedNotesListView.getSelectionModel().clearSelection();
       notesListView.getSelectionModel().select(selected);
@@ -187,7 +164,7 @@ public class NoteController extends SuperController {
       user.addPinnedNote(selected);
       notes.remove(selected);
       pinnedNotes.add(selected);
-      pinsPersistenceHandler.addPin(selected.getId(), user.getId());
+      NoteController.toNoteAccess.addPin(selected.getId(), user.getId());
 
       notesListView.getSelectionModel().clearSelection();
       pinnedNotesListView.getSelectionModel().select(selected);

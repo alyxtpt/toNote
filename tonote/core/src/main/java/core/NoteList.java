@@ -1,12 +1,13 @@
 package core;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Iterator;
+import java.util.List;
 import java.util.stream.Stream;
 
 /** A list of notes. */
 public class NoteList implements Iterable<Note> {
-  private int id = 0;
   private ArrayList<Note> notes;
 
   /** Creates a new note list. */
@@ -15,21 +16,12 @@ public class NoteList implements Iterable<Note> {
   }
 
   /**
-   * Returns the id of the note list.
+   * Returns an immutable list of notes.
    *
-   * @return the id of the note list
+   * @return the list of notes
    */
-  public int getId() {
-    return this.id;
-  }
-
-  /**
-   * Sets the id of the note list.
-   *
-   * @param id the id of the note list
-   */
-  public void setId(int id) {
-    this.id = id;
+  public List<Note> getNotes() {
+    return Collections.unmodifiableList(this.notes);
   }
 
   /**

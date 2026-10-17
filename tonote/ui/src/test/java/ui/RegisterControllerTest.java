@@ -1,6 +1,6 @@
 package ui;
 
-import java.nio.file.Path;
+import dataaccess.DirectToNoteAccess;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -11,15 +11,12 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.testfx.framework.junit5.ApplicationTest;
-import persistence.UserPersistenceHandler;
 
 /** UI tests for {@link RegisterController}. */
 public class RegisterControllerTest extends ApplicationTest {
   private MainController mainController;
   private Button registerButton;
   private Label statusLabel;
-  private UserPersistenceHandler userPersistenceHandler;
-  private final Path testPath = Path.of(System.getProperty("user.home"), ".tonote", "test.db");
 
   /**
    * This method will set up the application for headless mode.
@@ -34,9 +31,8 @@ public class RegisterControllerTest extends ApplicationTest {
   @Override
   public void start(Stage stage) throws Exception {
     mainController = new MainController();
-    userPersistenceHandler = new UserPersistenceHandler(testPath, true);
 
-    mainController.setUserPersistenceHandler(userPersistenceHandler);
+    RegisterController.setToNoteAccess(new DirectToNoteAccess(true));
 
     FXMLLoader loader = new FXMLLoader(getClass().getResource("/ui/Main.fxml"));
     loader.setControllerFactory(type -> mainController);
@@ -77,7 +73,7 @@ public class RegisterControllerTest extends ApplicationTest {
     write("password1");
 
     clickOn("#registerButton");
-    Assertions.assertEquals("This user already exists.", statusLabel.getText());
+    Assertions.assertEquals("User could not be created.", statusLabel.getText());
   }
 
   @Test

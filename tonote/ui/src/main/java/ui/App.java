@@ -1,5 +1,7 @@
 package ui;
 
+import dataaccess.RemoteToNoteAccess;
+import java.net.URI;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -26,6 +28,9 @@ public class App extends Application {
 
     stage.setScene(new Scene(root));
     stage.setTitle("toNote");
+
+    SuperController.setToNoteAccess(
+        new RemoteToNoteAccess(new URI("http://localhost:8080/tonote/")));
 
     stage.show();
   }

@@ -6,7 +6,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import persistence.UserPersistenceHandler;
 
 /** The controller class for the Register.fxml. */
 public class RegisterController extends SuperController {
@@ -18,7 +17,6 @@ public class RegisterController extends SuperController {
   @FXML private Label statusLabel;
 
   private MainController mainController;
-  private UserPersistenceHandler userPersistenceHandler;
 
   /** Initializes the register form. */
   @FXML
@@ -35,28 +33,17 @@ public class RegisterController extends SuperController {
   /** Sets the MainController. */
   public void setMainController(MainController mainController) {
     this.mainController = mainController;
-    this.userPersistenceHandler = new UserPersistenceHandler();
-  }
-
-  /** Replaces the UserPersistenceHandler. Used for tests. */
-  public void setUserPersistenceHandler(UserPersistenceHandler userPersistenceHandler) {
-    this.userPersistenceHandler = userPersistenceHandler;
   }
 
   @FXML
   private void onRegister() {
-    if (userPersistenceHandler.getUserByEmail(emailField.getText()) != null) {
-      setStatusLabel("This user already exists.");
-      return;
-    }
-
     if (!passwordField.getText().equals(confirmPasswordField.getText())) {
       setStatusLabel("Passwords do not match.");
       return;
     }
 
     boolean registerUser =
-        userPersistenceHandler.register(
+        RegisterController.toNoteAccess.register(
             emailField.getText(), passwordField.getText().toCharArray());
 
     if (!registerUser) {

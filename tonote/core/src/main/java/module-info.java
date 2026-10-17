@@ -1,6 +1,9 @@
 module core {
+  exports core;
+  exports dtos;
+
   opens core to
       com.google.gson;
-
-  exports core;
+  opens security to
+      com.google.gson;
 }

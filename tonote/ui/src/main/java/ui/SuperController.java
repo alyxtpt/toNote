@@ -1,5 +1,6 @@
 package ui;
 
+import dataaccess.ToNoteAccess;
 import java.io.IOException;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -14,6 +15,16 @@ import javafx.stage.Window;
 
 /** The controller class that handles changing scenes. */
 public abstract class SuperController {
+  static ToNoteAccess toNoteAccess;
+
+  /**
+   * Sets the ToNoteAccess instance to be used by all controllers.
+   *
+   * @param toNoteAccess the ToNoteAccess instance to be used
+   */
+  public static void setToNoteAccess(ToNoteAccess toNoteAccess) {
+    SuperController.toNoteAccess = toNoteAccess;
+  }
 
   /**
    * Changes the scene to the given FXML and configure the new controller.
