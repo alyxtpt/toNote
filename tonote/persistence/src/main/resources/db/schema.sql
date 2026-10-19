@@ -24,5 +24,6 @@ CREATE TABLE IF NOT EXISTS pins (
 
     PRIMARY KEY (note_id, user_id),
 
-    FOREIGN KEY (note_id) REFERENCES notes(id) ON DELETE CASCADE
+    FOREIGN KEY (note_id) REFERENCES notes(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
