@@ -135,13 +135,7 @@ public class User {
       throw new IllegalArgumentException("Note cannot be null");
     }
 
-    boolean exists = false;
-    for (Note n : this.noteList) {
-      if (n.getId() == note.getId()) {
-        exists = true;
-        break;
-      }
-    }
+    boolean exists = this.noteList.stream().anyMatch(n -> n.getId() == note.getId());
 
     if (!exists) {
       throw new IllegalArgumentException("Note does not exist in the user's note list");

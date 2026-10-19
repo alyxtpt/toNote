@@ -107,13 +107,34 @@ public final class PasswordAuthentication {
     return zero == 0;
   }
 
+  /**
+   * Computes the PBKDF2 hash of a password.
+   *
+   * @param password the password to hash.
+   * @param salt the salt
+   * @param iterations the iteration count (slowness factor)
+   * @return the PBDKF2 hash of the password
+   */
   private static byte[] pbkdf2(char[] password, byte[] salt, int iterations) {
+    return pbkdf2(password, salt, iterations, ALGORITHM);
+  }
+
+  /**
+   * Computes the hash of a password. Package-private for testing.
+   *
+   * @param password the password to hash.
+   * @param salt the salt
+   * @param iterations the iteration count (slowness factor)
+   * @param algorithm the name of the algorithm to use
+   * @return the PBDKF2 hash of the password
+   */
+  static byte[] pbkdf2(char[] password, byte[] salt, int iterations, String algorithm) {
     KeySpec spec = new PBEKeySpec(password, salt, iterations, SIZE);
     try {
-      SecretKeyFactory f = SecretKeyFactory.getInstance(ALGORITHM);
+      SecretKeyFactory f = SecretKeyFactory.getInstance(algorithm);
       return f.generateSecret(spec).getEncoded();
     } catch (NoSuchAlgorithmException ex) {
-      throw new IllegalStateException("Missing algorithm: " + ALGORITHM, ex);
+      throw new IllegalStateException("Missing algorithm: " + algorithm, ex);
     } catch (InvalidKeySpecException ex) {
       throw new IllegalStateException("Invalid SecretKeyFactory", ex);
     }

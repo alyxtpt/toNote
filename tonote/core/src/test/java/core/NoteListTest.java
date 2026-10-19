@@ -98,6 +98,46 @@ public class NoteListTest {
   }
 
   @Test
+  public void testContains() {
+    NoteList noteList = new NoteList();
+
+    Note note1 = new Note(testUserId);
+    note1.setId(1);
+    noteList.addNote(note1);
+
+    Note note2 = new Note(testUserId);
+    note2.setId(2);
+    noteList.addNote(note2);
+
+    Assertions.assertTrue(noteList.contains(note1));
+    Assertions.assertTrue(noteList.contains(note2));
+
+    // Test contains with a null note
+    Assertions.assertFalse(noteList.contains(null));
+
+    // Test contains with a note that does not exist in the list
+    Note nonExistentNote = new Note(testUserId);
+    nonExistentNote.setId(3);
+    Assertions.assertFalse(noteList.contains(nonExistentNote));
+  }
+
+  @Test
+  public void testStream() {
+    NoteList noteList = new NoteList();
+
+    Note note1 = new Note(testUserId);
+    note1.setId(1);
+    noteList.addNote(note1);
+
+    Note note2 = new Note(testUserId);
+    note2.setId(2);
+    noteList.addNote(note2);
+
+    long count = noteList.stream().count();
+    Assertions.assertEquals(2, count);
+  }
+
+  @Test
   public void testIterator() {
     NoteList noteList = new NoteList();
 

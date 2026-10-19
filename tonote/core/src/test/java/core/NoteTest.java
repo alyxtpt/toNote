@@ -35,6 +35,12 @@ public class NoteTest {
     note.setTitle("Test Title");
     Assertions.assertEquals("Test Title", note.getTitle());
     Assertions.assertTrue(note.getCreatedAt().isBefore(note.getUpdatedAt()));
+
+    // Setting the title to the same value should not update the updatedAt timestamp
+    Instant beforeUpdate = note.getUpdatedAt();
+    note.setTitle(note.getTitle());
+    Instant afterUpdate = note.getUpdatedAt();
+    Assertions.assertEquals(beforeUpdate, afterUpdate);
   }
 
   @Test
@@ -53,5 +59,11 @@ public class NoteTest {
     note.setContent("Test Content");
     Assertions.assertEquals("Test Content", note.getContent());
     Assertions.assertTrue(note.getCreatedAt().isBefore(note.getUpdatedAt()));
+
+    // Setting the content to the same value should not update the updatedAt timestamp
+    Instant beforeUpdate = note.getUpdatedAt();
+    note.setContent(note.getContent());
+    Instant afterUpdate = note.getUpdatedAt();
+    Assertions.assertEquals(beforeUpdate, afterUpdate);
   }
 }
