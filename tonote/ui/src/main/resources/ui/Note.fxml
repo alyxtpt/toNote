@@ -39,6 +39,7 @@
         <Button fx:id="pinNoteButton" text="Pin" styleClass="pin-button" onAction="#onTogglePin" visible="false" managed="false" />
       </ToolBar>
 
+      <TextField fx:id="searchBar" promptText="Search" styleClass="search-bar" />
       <Label text="Pinned" styleClass="section-header" />
       <ListView fx:id="pinnedNotesListView" prefHeight="160" styleClass="notes-list" />
 

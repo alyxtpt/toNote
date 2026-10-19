@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -28,9 +29,12 @@ public class NoteController extends SuperController {
   @FXML private Button pinNoteButton;
   @FXML private Button logOutButton;
   @FXML private Button avatar;
+  @FXML private TextField searchBar;
 
   private ObservableList<Note> notes = FXCollections.observableArrayList();
   private ObservableList<Note> pinnedNotes = FXCollections.observableArrayList();
+  private FilteredList<Note> filteredNotes;
+  private FilteredList<Note> filteredPinnedNotes;
 
   private User user;
   private boolean updatingEditor = false;
@@ -101,6 +105,10 @@ public class NoteController extends SuperController {
               notesListView.refresh();
               pinnedNotesListView.refresh();
             });
+
+    searchBar
+        .textProperty()
+        .addListener((observer, oldSearch, newSearch) -> applyFilter(newSearch));
 
     updatePinButton(null);
   }
@@ -258,6 +266,30 @@ public class NoteController extends SuperController {
   }
 
   /**
+   * Filters out notes and pinned notes depending on the search.
+   *
+   * @param search The content of the search
+   */
+  private void applyFilter(String search) {
+    List<String> words = List.of(search.trim().toLowerCase().split(" "));
+
+    filteredNotes.setPredicate(
+        (note) ->
+            words.stream()
+                .allMatch(
+                    (word) ->
+                        note.getTitle().trim().toLowerCase().contains(word)
+                            || note.getContent().trim().toLowerCase().contains(word)));
+    filteredPinnedNotes.setPredicate(
+        (note) ->
+            words.stream()
+                .allMatch(
+                    (word) ->
+                        note.getTitle().trim().toLowerCase().contains(word)
+                            || note.getContent().trim().toLowerCase().contains(word)));
+  }
+
+  /**
    * This method sets the user field to the user that has logged in.
    *
    * @param user The user that has logged in
@@ -278,7 +310,10 @@ public class NoteController extends SuperController {
       }
     }
 
-    notesListView.setItems(notes);
-    pinnedNotesListView.setItems(pinnedNotes);
+    filteredNotes = new FilteredList<>(notes, note -> true);
+    filteredPinnedNotes = new FilteredList<>(pinnedNotes, note -> true);
+
+    notesListView.setItems(filteredNotes);
+    pinnedNotesListView.setItems(filteredPinnedNotes);
   }
 }

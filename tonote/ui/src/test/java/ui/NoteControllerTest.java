@@ -23,6 +23,7 @@ public class NoteControllerTest extends ApplicationTest {
   private ListView<Note> pinnedNotesListView;
   private TextField titleField;
   private TextArea contentArea;
+  private TextField searchBar;
   private User user;
 
   /**
@@ -53,6 +54,7 @@ public class NoteControllerTest extends ApplicationTest {
     pinnedNotesListView = (ListView<Note>) root.lookup("#pinnedNotesListView");
     titleField = (TextField) root.lookup("#titleField");
     contentArea = (TextArea) root.lookup("#contentArea");
+    searchBar = (TextField) root.lookup("#searchBar");
 
     stage.setScene(new Scene(root));
     stage.show();
@@ -246,5 +248,50 @@ public class NoteControllerTest extends ApplicationTest {
     clickOn("#logOutButton");
 
     Assertions.assertTrue(lookup("#login").tryQuery().isPresent());
+  }
+
+  @Test
+  public void testSearchNotes() {
+    clickOn("#newNoteButton");
+    clickOn("#titleField");
+    write("Title");
+
+    clickOn("#newNoteButton");
+    clickOn("#titleField");
+    write("Pinned");
+    clickOn("#contentArea");
+    write("Content");
+    clickOn("#pinNoteButton");
+
+    clickOn("#newNoteButton");
+    clickOn("#titleField");
+    write("No match");
+
+    clickOn("#newNoteButton");
+    clickOn("#titleField");
+    write("Title");
+    clickOn("#contentArea");
+    write("Content");
+
+    Assertions.assertEquals(3, notesListView.getItems().size());
+    Assertions.assertEquals(1, pinnedNotesListView.getItems().size());
+
+    clickOn("#searchBar");
+    write("title");
+
+    Assertions.assertEquals(2, notesListView.getItems().size());
+    Assertions.assertEquals(0, pinnedNotesListView.getItems().size());
+
+    interact(() -> searchBar.clear());
+    write("Content");
+
+    Assertions.assertEquals(1, notesListView.getItems().size());
+    Assertions.assertEquals(1, pinnedNotesListView.getItems().size());
+
+    interact(() -> searchBar.clear());
+    write("Title content");
+
+    Assertions.assertEquals(1, notesListView.getItems().size());
+    Assertions.assertEquals(0, pinnedNotesListView.getItems().size());
   }
 }

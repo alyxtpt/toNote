@@ -90,3 +90,8 @@
 .avatar:hover {
   -fx-background-color: lightgray;
 }
+
+.search-bar {
+  -fx-background-radius: 10px;
+  -fx-border-width: 0;
+}
