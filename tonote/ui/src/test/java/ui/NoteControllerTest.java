@@ -129,8 +129,8 @@ public class NoteControllerTest extends ApplicationTest {
     write("Test title number 2");
 
     Assertions.assertEquals(2, notesListView.getItems().size());
-    Assertions.assertEquals("Test title number 1", notesListView.getItems().get(0).getTitle());
-    Assertions.assertEquals("Test title number 2", notesListView.getItems().get(1).getTitle());
+    Assertions.assertEquals("Test title number 1", notesListView.getItems().get(1).getTitle());
+    Assertions.assertEquals("Test title number 2", notesListView.getItems().get(0).getTitle());
   }
 
   @Test
@@ -293,5 +293,63 @@ public class NoteControllerTest extends ApplicationTest {
 
     Assertions.assertEquals(1, notesListView.getItems().size());
     Assertions.assertEquals(0, pinnedNotesListView.getItems().size());
+  }
+
+  @Test
+  public void testSortNotes() {
+    clickOn("#newNoteButton");
+    clickOn("#titleField");
+    write("a");
+    clickOn("#newNoteButton");
+    clickOn("#titleField");
+    write("c");
+    clickOn("#newNoteButton");
+    clickOn("#titleField");
+    write("b");
+
+    clickOn("#newNoteButton");
+    clickOn("#titleField");
+    write("e");
+    clickOn("#pinNoteButton");
+    clickOn("#newNoteButton");
+    clickOn("#titleField");
+    write("f");
+    clickOn("#pinNoteButton");
+
+    clickOn("#sortNotesButton");
+    clickOn("Created at");
+
+    Assertions.assertEquals("b", notesListView.getItems().get(0).getTitle());
+    Assertions.assertEquals("c", notesListView.getItems().get(1).getTitle());
+    Assertions.assertEquals("a", notesListView.getItems().get(2).getTitle());
+    Assertions.assertEquals("f", pinnedNotesListView.getItems().get(0).getTitle());
+    Assertions.assertEquals("e", pinnedNotesListView.getItems().get(1).getTitle());
+
+    clickOn("c");
+    clickOn("#contentArea");
+    write("content");
+    clickOn("#sortNotesButton");
+    clickOn("Last updated");
+
+    Assertions.assertEquals("c", notesListView.getItems().get(0).getTitle());
+    Assertions.assertEquals("b", notesListView.getItems().get(1).getTitle());
+    Assertions.assertEquals("a", notesListView.getItems().get(2).getTitle());
+
+    clickOn("#sortNotesButton");
+    clickOn("Alphabetical order");
+
+    Assertions.assertEquals("a", notesListView.getItems().get(0).getTitle());
+    Assertions.assertEquals("b", notesListView.getItems().get(1).getTitle());
+    Assertions.assertEquals("c", notesListView.getItems().get(2).getTitle());
+    Assertions.assertEquals("e", pinnedNotesListView.getItems().get(0).getTitle());
+    Assertions.assertEquals("f", pinnedNotesListView.getItems().get(1).getTitle());
+
+    clickOn("Descending");
+
+    Assertions.assertEquals("c", notesListView.getItems().get(0).getTitle());
+    Assertions.assertEquals("b", notesListView.getItems().get(1).getTitle());
+    Assertions.assertEquals("a", notesListView.getItems().get(2).getTitle());
+    Assertions.assertEquals("f", pinnedNotesListView.getItems().get(0).getTitle());
+    Assertions.assertEquals("e", pinnedNotesListView.getItems().get(1).getTitle());
   }
 }

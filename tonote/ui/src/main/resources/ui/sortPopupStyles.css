@@ -1,0 +1,22 @@
+.popup-root {
+  -fx-background-color: transparent;
+}
+
+.popup {
+  -fx-background-color: white;
+  -fx-background-radius: 10px;
+  -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 16, 0.1, 0, 4);
+}
+
+.popup-content {
+  -fx-background-color: transparent;
+}
+
+.title {
+  -fx-font-size: 16px;
+  -fx-font-weight: bold;
+}
+
+.radio {
+  -fx-cursor: hand;
+}

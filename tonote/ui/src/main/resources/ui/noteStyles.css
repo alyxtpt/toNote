@@ -18,11 +18,27 @@
   -fx-text-fill: gray;
 }
 
+.icon {
+  -fx-fill: transparent;
+  -fx-stroke: white;
+  -fx-stroke-width: 2;
+  -fx-stroke-line-cap: round;
+  -fx-stroke-line-join: round;
+}
+
+.avatar-icon {
+  -fx-fill: transparent;
+  -fx-stroke: black;
+  -fx-stroke-width: 2;
+  -fx-stroke-line-cap: round;
+  -fx-stroke-line-join: round;
+}
+
 .new-button {
-  -fx-text-fill: white;
   -fx-background-color: #615fff;
   -fx-background-insets: 0;
   -fx-background-radius: 10px;
+  -fx-padding: 6 8 6 8;
   -fx-border-width: 0;
   -fx-border-radius: 10px;
   -fx-cursor: hand;
@@ -35,8 +51,8 @@
 .delete-button {
   -fx-background-color: #e7000b;
   -fx-background-insets: 0;
-  -fx-text-fill: white;
   -fx-background-radius: 10px;
+  -fx-padding: 6 8 6 8;
   -fx-border-width: 0;
   -fx-border-radius: 10px;
   -fx-cursor: hand;
@@ -47,10 +63,10 @@
 }
 
 .pin-button {
-  -fx-text-fill: white;
   -fx-background-color: #f0b100;
   -fx-background-insets: 0;
   -fx-background-radius: 10px;
+  -fx-padding: 6 8 6 8;
   -fx-border-width: 0;
   -fx-border-radius: 10px;
   -fx-cursor: hand;
@@ -58,6 +74,20 @@
 
 .pin-button:hover {
   -fx-background-color: #fdc700;
+}
+
+.sort-button {
+  -fx-background-color: #62748e;
+  -fx-background-insets: 0;
+  -fx-background-radius: 10px;
+  -fx-padding: 6 8 6 8;
+  -fx-border-width: 0;
+  -fx-border-radius: 10px;
+  -fx-cursor: hand;
+}
+
+.sort-button:hover {
+  -fx-background-color: #90a1b9;
 }
 
 .notes-list {
@@ -77,8 +107,6 @@
 }
 
 .avatar {
-  -fx-width: 10px;
-  -fx-height: 10px;
   -fx-background-color: white;
   -fx-background-radius: 100px;
   -fx-border-radius: 100px;

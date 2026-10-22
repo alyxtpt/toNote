@@ -4,18 +4,22 @@ import core.Note;
 import core.User;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.shape.SVGPath;
 import javafx.stage.Popup;
+import ui.SortPopupController.SortOption;
 
 /** The controller class for the Note.fxml view. */
 public class NoteController extends SuperController {
@@ -30,14 +34,33 @@ public class NoteController extends SuperController {
   @FXML private Button logOutButton;
   @FXML private Button avatar;
   @FXML private TextField searchBar;
+  @FXML private Button sortNotesButton;
+  @FXML private SVGPath pinIcon;
 
+  private static final String PIN_ICON =
+      "M12 17v5 M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0"
+          + " 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0"
+          + " 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z";
+
+  private static final String UNPIN_ICON =
+      "M12 17v5 M15 9.34V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H7.89 M2 2l20 20 M9 9v1.76a2 2 0 0 1-1.11"
+          + " 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h11";
+
+  // These two lists are the source of truth and only modified.
   private ObservableList<Note> notes = FXCollections.observableArrayList();
   private ObservableList<Note> pinnedNotes = FXCollections.observableArrayList();
+
+  // Filtered -> Sorted -> ListView
   private FilteredList<Note> filteredNotes;
   private FilteredList<Note> filteredPinnedNotes;
+  private SortedList<Note> sortedNotes;
+  private SortedList<Note> sortedPinnedNotes;
 
   private User user;
   private boolean updatingEditor = false;
+
+  private SortOption currentSort = SortOption.LAST_UPDATED;
+  private boolean ascending = true;
 
   private DateTimeFormatter dateTimeFormatter =
       DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm", Locale.ENGLISH)
@@ -86,6 +109,7 @@ public class NoteController extends SuperController {
               NoteController.toNoteAccess.updateNote(selected);
               notesListView.refresh();
               pinnedNotesListView.refresh();
+              applySort();
             });
 
     contentArea
@@ -104,11 +128,10 @@ public class NoteController extends SuperController {
               NoteController.toNoteAccess.updateNote(selected);
               notesListView.refresh();
               pinnedNotesListView.refresh();
+              applySort();
             });
 
-    searchBar
-        .textProperty()
-        .addListener((observer, oldSearch, newSearch) -> applyFilter(newSearch));
+    searchBar.textProperty().addListener((observer, oldSearch, newSearch) -> applyFilter());
 
     updatePinButton(null);
   }
@@ -203,6 +226,23 @@ public class NoteController extends SuperController {
         });
   }
 
+  /** Creates a popup window to choose how the notes are sorted. */
+  @FXML
+  private void onSortNotes() {
+    super.newPopup(
+        "SortPopup",
+        sortNotesButton.getScene().getWindow(),
+        (SortPopupController controller, Popup popup) -> {
+          controller.setSort(currentSort, ascending);
+          controller.setOnSortChange(
+              (option, asc) -> {
+                currentSort = option;
+                ascending = asc;
+                applySort();
+              });
+        });
+  }
+
   /**
    * Returns the currently selected note from either list view. Priority is given to the pinned
    * notes list. If no pinned note is selected, the selection from the regular notes list is
@@ -241,7 +281,8 @@ public class NoteController extends SuperController {
     }
     pinNoteButton.setVisible(true);
     pinNoteButton.setManaged(true);
-    pinNoteButton.setText(isPinned(note) ? "Unpin" : "Pin");
+    pinIcon.setContent(isPinned(note) ? UNPIN_ICON : PIN_ICON);
+    pinNoteButton.getTooltip().setText(isPinned(note) ? "Unpin note" : "Pin note");
   }
 
   /**
@@ -265,12 +306,9 @@ public class NoteController extends SuperController {
     updatingEditor = false;
   }
 
-  /**
-   * Filters out notes and pinned notes depending on the search.
-   *
-   * @param search The content of the search
-   */
-  private void applyFilter(String search) {
+  /** Filters out notes and pinned notes depending on the search. */
+  private void applyFilter() {
+    String search = searchBar.getText();
     List<String> words = List.of(search.trim().toLowerCase().split(" "));
 
     filteredNotes.setPredicate(
@@ -287,6 +325,27 @@ public class NoteController extends SuperController {
                     (word) ->
                         note.getTitle().trim().toLowerCase().contains(word)
                             || note.getContent().trim().toLowerCase().contains(word)));
+  }
+
+  /** Sort the notes after selected sorting option. */
+  private void applySort() {
+    Comparator<Note> comparator =
+        switch (currentSort) {
+          case ALPHABETICAL ->
+              Comparator.comparing((Note note) -> note.getTitle(), String.CASE_INSENSITIVE_ORDER)
+                  .thenComparing(Note::getCreatedAt);
+          case CREATED_AT -> Comparator.comparing(Note::getCreatedAt).reversed();
+          case LAST_UPDATED ->
+              Comparator.comparing(Note::getUpdatedAt).reversed().thenComparing(Note::getCreatedAt);
+        };
+    if (!ascending) {
+      comparator = comparator.reversed();
+    }
+
+    sortedNotes.setComparator(null);
+    sortedPinnedNotes.setComparator(null);
+    sortedNotes.setComparator(comparator);
+    sortedPinnedNotes.setComparator(comparator);
   }
 
   /**
@@ -313,7 +372,13 @@ public class NoteController extends SuperController {
     filteredNotes = new FilteredList<>(notes, note -> true);
     filteredPinnedNotes = new FilteredList<>(pinnedNotes, note -> true);
 
-    notesListView.setItems(filteredNotes);
-    pinnedNotesListView.setItems(filteredPinnedNotes);
+    sortedNotes = new SortedList<>(filteredNotes);
+    sortedPinnedNotes = new SortedList<>(filteredPinnedNotes);
+
+    notesListView.setItems(sortedNotes);
+    pinnedNotesListView.setItems(sortedPinnedNotes);
+
+    applyFilter();
+    applySort();
   }
 }

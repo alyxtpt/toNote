@@ -5,6 +5,7 @@
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.control.ToolBar?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
@@ -27,6 +28,7 @@
 
       <ToolBar styleClass="toolbar">
         <Button fx:id="avatar" styleClass="avatar" onAction="#onAvatarClick">
+          <tooltip><Tooltip text="View user" /></tooltip>
           <graphic>
             <SVGPath styleClass="avatar-icon" content="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2 M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" />
           </graphic>
@@ -34,9 +36,33 @@
 
         <HBox HBox.hgrow="ALWAYS" />
 
-        <Button fx:id="newNoteButton" text="New" styleClass="new-button" onAction="#onNewNote" />
-        <Button fx:id="deleteNoteButton" text="Delete" styleClass="delete-button" onAction="#onDeleteNote" />
-        <Button fx:id="pinNoteButton" text="Pin" styleClass="pin-button" onAction="#onTogglePin" visible="false" managed="false" />
+        <Button fx:id="newNoteButton" styleClass="new-button" onAction="#onNewNote">
+          <tooltip><Tooltip text="New note" /></tooltip>
+          <graphic>
+            <SVGPath styleClass="icon" content="M11.35 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5.35 M14 2v5a1 1 0 0 0 1 1h5 M14 19h6 M17 16v6" />
+          </graphic>
+        </Button>
+
+        <Button fx:id="deleteNoteButton" styleClass="delete-button" onAction="#onDeleteNote">
+          <tooltip><Tooltip text="Delete note" /></tooltip>
+          <graphic>
+            <SVGPath styleClass="icon" content="M10 11v6 M14 11v6 M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6 M3 6h18 M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+          </graphic>
+        </Button>
+
+        <Button fx:id="pinNoteButton" styleClass="pin-button" onAction="#onTogglePin" visible="false" managed="false">
+          <tooltip><Tooltip text="Pin note" /></tooltip>
+          <graphic>
+            <SVGPath fx:id="pinIcon" styleClass="icon" content="M12 17v5 M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+          </graphic>
+        </Button>
+
+        <Button fx:id="sortNotesButton" styleClass="sort-button" onAction="#onSortNotes">
+          <tooltip><Tooltip text="Sort notes" /></tooltip>
+          <graphic>
+            <SVGPath styleClass="icon" content="M10 5H3 M12 19H3 M14 3v4 M16 17v4 M21 12h-9 M21 19h-5 M21 5h-7 M8 10v4 M8 12H3" />
+          </graphic>
+        </Button>
       </ToolBar>
 
       <TextField fx:id="searchBar" promptText="Search" styleClass="search-bar" />

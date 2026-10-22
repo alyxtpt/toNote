@@ -5,11 +5,9 @@ import java.io.IOException;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import javafx.fxml.FXMLLoader;
-import javafx.geometry.Rectangle2D;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Popup;
-import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
@@ -75,21 +73,21 @@ public abstract class SuperController {
 
       Popup popup = new Popup();
       popup.setAutoHide(true);
+      popup.setConsumeAutoHidingEvents(false);
       popup.getContent().add(root);
 
       T controller = loader.getController();
       configure.accept(controller, popup);
 
-      popup.setOnShown(
-          e -> {
-            Rectangle2D screen =
-                Screen.getScreensForRectangle(
-                        owner.getX(), owner.getY(), owner.getWidth(), owner.getHeight())
-                    .get(0)
-                    .getVisualBounds();
-            popup.setX(screen.getMinX() + (screen.getWidth() - popup.getWidth()) / 2);
-            popup.setY(screen.getMinY() + (screen.getHeight() - popup.getHeight()) / 2);
-          });
+      Runnable center =
+          () -> {
+            popup.setX(owner.getX() + (owner.getWidth() - popup.getWidth()) / 2);
+            popup.setY(owner.getY() + (owner.getHeight() - popup.getHeight()) / 2);
+          };
+
+      popup.widthProperty().addListener((observer, oldVal, newVal) -> center.run());
+      popup.heightProperty().addListener((observer, oldVal, newVal) -> center.run());
+      popup.setOnShown(e -> center.run());
 
       popup.show(owner);
     } catch (IOException e) {
