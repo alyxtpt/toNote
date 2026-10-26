@@ -76,7 +76,7 @@
   -fx-background-color: #fdc700;
 }
 
-.sort-button {
+.sort-filter-button {
   -fx-background-color: #62748e;
   -fx-background-insets: 0;
   -fx-background-radius: 10px;
@@ -86,7 +86,7 @@
   -fx-cursor: hand;
 }
 
-.sort-button:hover {
+.sort-filter-button:hover {
   -fx-background-color: #90a1b9;
 }
 

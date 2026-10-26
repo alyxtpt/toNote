@@ -1,0 +1,171 @@
+.popup-root {
+  -fx-background-color: transparent;
+}
+
+.popup {
+  -fx-background-color: white;
+  -fx-background-radius: 10px;
+  -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 16, 0.1, 0, 4);
+}
+
+.popup-content {
+  -fx-background-color: transparent;
+}
+
+.title {
+  -fx-font-size: 16px;
+  -fx-font-weight: bold;
+}
+
+.radio-button > .radio {
+  -fx-background-color: white;
+  -fx-background-radius: 100;
+  -fx-border-color: #d4d4d8;
+  -fx-border-width: 1.5;
+  -fx-border-radius: 100;
+  -fx-padding: 3;
+  -fx-cursor: hand;
+}
+
+.radio-button:hover > .radio {
+  -fx-border-color: #615fff;
+}
+
+.radio-button > .radio > .dot {
+  -fx-background-color: transparent;
+  -fx-background-radius: 100;
+  -fx-border-color: transparent;
+  -fx-border-width: 2;
+  -fx-border-radius: 100;
+  -fx-padding: 4;
+}
+
+.radio-button:selected > .radio,
+.radio-button:selected:hover > .radio,
+.radio-button:selected:focused > .radio {
+  -fx-background-color: #615fff;
+  -fx-border-color: #615fff;
+}
+
+.radio-button:selected > .radio > .dot,
+.radio-button:selected:hover > .radio > .dot,
+.radio-button:selected:focused > .radio > .dot {
+  -fx-background-color: transparent;
+  -fx-background-insets: 0;
+  -fx-border-color: white;
+}
+
+.date-picker {
+  -fx-background-color: #f4f4f5;
+  -fx-background-radius: 8;
+  -fx-border-color: #e4e4e7;
+  -fx-border-radius: 8;
+  -fx-pref-height: 34;
+}
+
+.date-picker:focused {
+  -fx-border-color: #615fff;
+}
+
+.date-picker > .text-field {
+  -fx-background-color: transparent;
+  -fx-font-size: 13px;
+}
+
+.date-picker > .arrow-button {
+  -fx-background-color: transparent;
+  -fx-background-radius: 0 8 8 0;
+  -fx-cursor: hand;
+}
+
+.date-picker > .arrow-button:hover {
+  -fx-background-color: #e4e4e7;
+}
+
+.date-picker-popup {
+  -fx-background-color: white;
+  -fx-background-radius: 12;
+  -fx-border-color: #e4e4e7;
+  -fx-border-radius: 12;
+  -fx-padding: 8;
+  -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.15), 16, 0.2, 0, 4);
+}
+
+.date-picker-popup > .month-year-pane {
+  -fx-background-color: transparent;
+  -fx-border-color: transparent;
+}
+
+.date-picker-popup > * > .spinner > .button {
+  -fx-background-color: transparent;
+  -fx-background-radius: 100;
+  -fx-background-insets: 0;
+  -fx-padding: 5 7;
+}
+
+.date-picker-popup > * > .spinner > .button:hover {
+  -fx-background-color: #f4f4f5;
+  -fx-cursor: hand;
+}
+
+.date-picker-popup > * > .spinner > .button > .left-arrow,
+.date-picker-popup > * > .spinner > .button > .right-arrow {
+  -fx-background-color: #71717a;
+}
+
+.date-picker-popup .day-cell {
+  -fx-background-color: transparent;
+  -fx-background-radius: 100;
+  -fx-border-color: transparent;
+}
+
+.date-picker-popup .day-cell:hover {
+  -fx-background-color: white;
+  -fx-text-fill: black;
+  -fx-cursor: hand;
+}
+
+.date-picker-popup .day-cell.selected,
+.date-picker-popup .day-cell.selected:hover,
+.date-picker-popup .day-cell.selected:focused {
+  -fx-background-color: #615fff;
+  -fx-text-fill: white;
+}
+
+.date-picker-popup .day-cell.today {
+  -fx-border-color: #615fff;
+  -fx-border-radius: 100;
+}
+
+.date-picker-popup .day-cell.previous-month,
+.date-picker-popup .day-cell.next-month {
+  -fx-text-fill: #a1a1aa;
+}
+
+.date-picker-popup .day-name-cell {
+  -fx-text-fill: #71717a;
+  -fx-font-size: 11px;
+}
+
+.clear-button {
+  -fx-background-color: #615fff;
+  -fx-background-radius: 8;
+  -fx-background-insets: 0;
+  -fx-text-fill: white;
+  -fx-font-size: 13px;
+  -fx-padding: 6 12;
+  -fx-graphic-text-gap: 6;
+  -fx-cursor: hand;
+}
+
+.clear-button:hover {
+  -fx-background-color: #7c86ff;
+}
+
+.clear-icon {
+  -fx-fill: transparent;
+  -fx-stroke: white;
+  -fx-stroke-width: 2;
+  -fx-stroke-line-cap: round;
+  -fx-stroke-line-join: round;
+}

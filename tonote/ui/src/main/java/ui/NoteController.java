@@ -2,11 +2,13 @@ package ui;
 
 import core.Note;
 import core.User;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Predicate;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
@@ -19,7 +21,8 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.shape.SVGPath;
 import javafx.stage.Popup;
-import ui.SortPopupController.SortOption;
+import ui.SortFilterPopupController.DateFilter;
+import ui.SortFilterPopupController.SortOption;
 
 /** The controller class for the Note.fxml view. */
 public class NoteController extends SuperController {
@@ -34,7 +37,7 @@ public class NoteController extends SuperController {
   @FXML private Button logOutButton;
   @FXML private Button avatar;
   @FXML private TextField searchBar;
-  @FXML private Button sortNotesButton;
+  @FXML private Button sortFilterNotesButton;
   @FXML private SVGPath pinIcon;
 
   private static final String PIN_ICON =
@@ -60,6 +63,7 @@ public class NoteController extends SuperController {
   private boolean updatingEditor = false;
 
   private SortOption currentSort = SortOption.LAST_UPDATED;
+  private DateFilter dateFilter = DateFilter.EMPTY;
   private boolean ascending = true;
 
   private DateTimeFormatter dateTimeFormatter =
@@ -226,19 +230,25 @@ public class NoteController extends SuperController {
         });
   }
 
-  /** Creates a popup window to choose how the notes are sorted. */
+  /** Creates a popup window to choose how the notes are sorted and filtered. */
   @FXML
-  private void onSortNotes() {
+  private void onSortFilterNotes() {
     super.newPopup(
-        "SortPopup",
-        sortNotesButton.getScene().getWindow(),
-        (SortPopupController controller, Popup popup) -> {
+        "SortFilterPopup",
+        sortFilterNotesButton.getScene().getWindow(),
+        (SortFilterPopupController controller, Popup popup) -> {
           controller.setSort(currentSort, ascending);
+          controller.setFilter(dateFilter);
           controller.setOnSortChange(
               (option, asc) -> {
                 currentSort = option;
                 ascending = asc;
                 applySort();
+              });
+          controller.setOnFilterChange(
+              filter -> {
+                dateFilter = filter;
+                applyFilter();
               });
         });
   }
@@ -306,25 +316,39 @@ public class NoteController extends SuperController {
     updatingEditor = false;
   }
 
-  /** Filters out notes and pinned notes depending on the search. */
-  private void applyFilter() {
-    String search = searchBar.getText();
-    List<String> words = List.of(search.trim().toLowerCase().split(" "));
+  /**
+   * A helper method to check if the dates are within the limits.
+   *
+   * @param date the date to check
+   * @param after the earliest allowed date, or {@code null} for no limit
+   * @param before the latest allowed date, or {@code null} for no limit
+   * @return {@code true} if the date is within the limits
+   */
+  private static boolean withinDates(LocalDate date, LocalDate after, LocalDate before) {
+    return (after == null || !date.isBefore(after)) && (before == null || !date.isAfter(before));
+  }
 
-    filteredNotes.setPredicate(
-        (note) ->
-            words.stream()
-                .allMatch(
-                    (word) ->
-                        note.getTitle().trim().toLowerCase().contains(word)
-                            || note.getContent().trim().toLowerCase().contains(word)));
-    filteredPinnedNotes.setPredicate(
-        (note) ->
-            words.stream()
-                .allMatch(
-                    (word) ->
-                        note.getTitle().trim().toLowerCase().contains(word)
-                            || note.getContent().trim().toLowerCase().contains(word)));
+  /** Filters notes and pinned notes by the search and the date limits. */
+  private void applyFilter() {
+    List<String> words = List.of(searchBar.getText().toLowerCase().split(" "));
+
+    Predicate<Note> matches =
+        note -> {
+          for (String word : words) {
+            if (!note.getTitle().trim().toLowerCase().contains(word)
+                && !note.getContent().toLowerCase().contains(word)) {
+              return false;
+            }
+          }
+
+          LocalDate created = note.getCreatedAt().atZone(ZoneId.systemDefault()).toLocalDate();
+          LocalDate updated = note.getUpdatedAt().atZone(ZoneId.systemDefault()).toLocalDate();
+          return withinDates(created, dateFilter.createdAfter(), dateFilter.createdBefore())
+              && withinDates(updated, dateFilter.updatedAfter(), dateFilter.updatedBefore());
+        };
+
+    filteredNotes.setPredicate(matches);
+    filteredPinnedNotes.setPredicate(matches);
   }
 
   /** Sort the notes after selected sorting option. */

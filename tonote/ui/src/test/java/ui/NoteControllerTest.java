@@ -3,10 +3,12 @@ package ui;
 import core.Note;
 import core.User;
 import dataaccess.DirectToNoteAccess;
+import java.time.LocalDate;
 import java.util.List;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
@@ -83,6 +85,11 @@ public class NoteControllerTest extends ApplicationTest {
     User persistedUser =
         NoteController.toNoteAccess.login("user1@stud.ntnu.no", "password1".toCharArray());
     return persistedUser.getPinnedIds();
+  }
+
+  private void setDate(String pickerId, LocalDate date) {
+    DatePicker picker = lookup(pickerId).queryAs(DatePicker.class);
+    interact(() -> picker.setValue(date));
   }
 
   @Test
@@ -316,7 +323,7 @@ public class NoteControllerTest extends ApplicationTest {
     write("f");
     clickOn("#pinNoteButton");
 
-    clickOn("#sortNotesButton");
+    clickOn("#sortFilterNotesButton");
     clickOn("Created at");
 
     Assertions.assertEquals("b", notesListView.getItems().get(0).getTitle());
@@ -328,14 +335,14 @@ public class NoteControllerTest extends ApplicationTest {
     clickOn("c");
     clickOn("#contentArea");
     write("content");
-    clickOn("#sortNotesButton");
+    clickOn("#sortFilterNotesButton");
     clickOn("Last updated");
 
     Assertions.assertEquals("c", notesListView.getItems().get(0).getTitle());
     Assertions.assertEquals("b", notesListView.getItems().get(1).getTitle());
     Assertions.assertEquals("a", notesListView.getItems().get(2).getTitle());
 
-    clickOn("#sortNotesButton");
+    clickOn("#sortFilterNotesButton");
     clickOn("Alphabetical order");
 
     Assertions.assertEquals("a", notesListView.getItems().get(0).getTitle());
@@ -351,5 +358,87 @@ public class NoteControllerTest extends ApplicationTest {
     Assertions.assertEquals("a", notesListView.getItems().get(2).getTitle());
     Assertions.assertEquals("f", pinnedNotesListView.getItems().get(0).getTitle());
     Assertions.assertEquals("e", pinnedNotesListView.getItems().get(1).getTitle());
+  }
+
+  @Test
+  public void testFilterNotes() {
+    clickOn("#newNoteButton");
+    clickOn("#titleField");
+    write("First");
+
+    clickOn("#newNoteButton");
+    clickOn("#titleField");
+    write("Second");
+
+    clickOn("#newNoteButton");
+    clickOn("#titleField");
+    write("Pinned");
+    clickOn("#pinNoteButton");
+
+    Assertions.assertEquals(2, notesListView.getItems().size());
+    Assertions.assertEquals(1, pinnedNotesListView.getItems().size());
+
+    final LocalDate today = LocalDate.now();
+    final LocalDate yesterday = today.minusDays(1);
+    final LocalDate tomorrow = today.plusDays(1);
+
+    clickOn("#sortFilterNotesButton");
+
+    setDate("#createdBefore", today);
+    Assertions.assertEquals(2, notesListView.getItems().size());
+    Assertions.assertEquals(1, pinnedNotesListView.getItems().size());
+    setDate("#createdBefore", yesterday);
+    Assertions.assertEquals(0, notesListView.getItems().size());
+    Assertions.assertEquals(0, pinnedNotesListView.getItems().size());
+    setDate("#createdBefore", null);
+    Assertions.assertEquals(2, notesListView.getItems().size());
+    Assertions.assertEquals(1, pinnedNotesListView.getItems().size());
+
+    setDate("#createdAfter", today);
+    Assertions.assertEquals(2, notesListView.getItems().size());
+    Assertions.assertEquals(1, pinnedNotesListView.getItems().size());
+    setDate("#createdAfter", tomorrow);
+    Assertions.assertEquals(0, notesListView.getItems().size());
+    Assertions.assertEquals(0, pinnedNotesListView.getItems().size());
+    setDate("#createdAfter", null);
+    Assertions.assertEquals(2, notesListView.getItems().size());
+    Assertions.assertEquals(1, pinnedNotesListView.getItems().size());
+
+    setDate("#lastUpdatedBefore", yesterday);
+    Assertions.assertEquals(0, notesListView.getItems().size());
+    Assertions.assertEquals(0, pinnedNotesListView.getItems().size());
+    setDate("#lastUpdatedBefore", null);
+    Assertions.assertEquals(2, notesListView.getItems().size());
+    Assertions.assertEquals(1, pinnedNotesListView.getItems().size());
+    setDate("#lastUpdatedAfter", tomorrow);
+    Assertions.assertEquals(0, notesListView.getItems().size());
+    Assertions.assertEquals(0, pinnedNotesListView.getItems().size());
+    setDate("#lastUpdatedAfter", null);
+
+    setDate("#createdBefore", today);
+    setDate("#createdAfter", today);
+    setDate("#lastUpdatedBefore", today);
+    setDate("#lastUpdatedAfter", today);
+    Assertions.assertNotNull(lookup("#createdBefore").queryAs(DatePicker.class).getValue());
+    Assertions.assertNotNull(lookup("#createdAfter").queryAs(DatePicker.class).getValue());
+    Assertions.assertNotNull(lookup("#lastUpdatedBefore").queryAs(DatePicker.class).getValue());
+    Assertions.assertNotNull(lookup("#lastUpdatedAfter").queryAs(DatePicker.class).getValue());
+    clickOn("Clear dates");
+    Assertions.assertNull(lookup("#createdBefore").queryAs(DatePicker.class).getValue());
+    Assertions.assertNull(lookup("#createdAfter").queryAs(DatePicker.class).getValue());
+    Assertions.assertNull(lookup("#lastUpdatedBefore").queryAs(DatePicker.class).getValue());
+    Assertions.assertNull(lookup("#lastUpdatedAfter").queryAs(DatePicker.class).getValue());
+
+    setDate("#createdBefore", yesterday);
+    setDate("#createdAfter", today);
+    Assertions.assertNull(lookup("#createdBefore").queryAs(DatePicker.class).getValue());
+    Assertions.assertEquals(today, lookup("#createdAfter").queryAs(DatePicker.class).getValue());
+
+    setDate("#createdAfter", null);
+    setDate("#lastUpdatedAfter", today);
+    setDate("#lastUpdatedBefore", yesterday);
+    Assertions.assertNull(lookup("#lastUpdatedAfter").queryAs(DatePicker.class).getValue());
+    Assertions.assertEquals(
+        yesterday, lookup("#lastUpdatedBefore").queryAs(DatePicker.class).getValue());
   }
 }

@@ -57,8 +57,8 @@
           </graphic>
         </Button>
 
-        <Button fx:id="sortNotesButton" styleClass="sort-button" onAction="#onSortNotes">
-          <tooltip><Tooltip text="Sort notes" /></tooltip>
+        <Button fx:id="sortFilterNotesButton" styleClass="sort-filter-button" onAction="#onSortFilterNotes">
+          <tooltip><Tooltip text="Sort/Filter notes" /></tooltip>
           <graphic>
             <SVGPath styleClass="icon" content="M10 5H3 M12 19H3 M14 3v4 M16 17v4 M21 12h-9 M21 19h-5 M21 5h-7 M8 10v4 M8 12H3" />
           </graphic>
