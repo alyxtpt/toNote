@@ -35,14 +35,16 @@ We have 3 categorical labels for issues (and pull requests):
   - **Test**: Test-related changes
   - **Chore**: Routine tasks
 
-Additionally, we have the label **Story** only meant for *user stories*. These are issues that should not have a development branch themselves, but rather have sub-issues that together satisty the user story acceptance criteria.
+Additionally, we have the "type" label **Story** only meant for *user stories*. These are issues that should not have a development branch themselves, but rather have sub-issues that together satisty the user story acceptance criteria.
 
 ### Issue format
 
 - The title should start with a verb in the imperative mood, eg. "Create", "Write", "Implement"
 - Follow the comments from the template to fill out the description's "Summary", "Background" etc.
-- Set appropriate labels
+- Set appropriate labels (area, type, priority)
 - Set project to "gr2601" and milestone to the current sprint
+- Set project labels "Size" (XS, S, M, L, XL) and "Sprint" (current sprint)
+- Set project status to Backlog
 - Assignee does not need to be set immediately unless known
 - Issue Type is NOT used for this project, as we use the labels "type:" instead
 
@@ -66,7 +68,7 @@ If everything is done as written here, the issue will appear on our [project pag
 
 To start development on an issue:
 
-- Set yourself (and the pair programmer) as the assignee
+- Set yourself and the pair programmer(s) as the assignee
 - Move the issue status to "In progress"
 - If you have any old uncommited changes, stash them or revert the changes
 - In 99% of cases, you want to branch off `main`, so `git checkout main`
