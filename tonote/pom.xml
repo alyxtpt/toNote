@@ -7,6 +7,9 @@
     <version>0.0.1-SNAPSHOT</version>
     <packaging>pom</packaging>
 
+    <name>toNote</name>
+    <description>toNote is a digital note-taking application that allows you to capture, organize, and share your ideas, research, and plans across all your devices, while also providing functionality for organizing and quickly finding previously created notes. Notes can be pinned when they are particularly important, making them easier to access from the main page. Overall, toNote is intended to be a simple but useful application where the primary focus is on creating, organizing, and accessing notes efficiently, while still providing the basic user functionality expected from a modern application.</description>
+
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.source>21</maven.compiler.source>

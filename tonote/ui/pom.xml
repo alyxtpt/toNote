@@ -3,6 +3,9 @@
     <modelVersion>4.0.0</modelVersion>
     <artifactId>ui</artifactId>
 
+    <name>toNote UI</name>
+    <description>The user interface for the toNote application.</description>
+
     <parent>
         <groupId>it1901.group1</groupId>
         <artifactId>tonote</artifactId>

@@ -8,12 +8,16 @@
     <version>2.0.1</version>
   </skin>
   <body>
+    <menu name="Overview" inherit="top">
+      <item name="Home" href="index.html"/>
+    </menu>
     <menu name="Code Quality" inherit="top">
       <item name="JaCoCo coverage (all modules)" href="coverage-report/jacoco-aggregate/index.html"/>
       <item name="Checkstyle (all modules)" href="checkstyle-aggregate.html"/>
       <item name="SpotBugs: core" href="core/spotbugs.html"/>
       <item name="SpotBugs: ui" href="ui/spotbugs.html"/>
       <item name="SpotBugs: persistence" href="persistence/spotbugs.html"/>
+      <item name="SpotBugs: rest" href="rest/spotbugs.html"/>
     </menu>
   </body>
 </site>

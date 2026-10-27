@@ -3,6 +3,9 @@
     <modelVersion>4.0.0</modelVersion>
     <artifactId>rest</artifactId>
 
+    <name>toNote REST API</name>
+    <description>The REST API for the toNote application.</description>
+
     <parent>
         <groupId>it1901.group1</groupId>
         <artifactId>tonote</artifactId>
