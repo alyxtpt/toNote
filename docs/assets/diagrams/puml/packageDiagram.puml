@@ -1,37 +1,49 @@
 @startuml packageDiagram
-
 title Package Diagram - toNote
 
 component core {
+    package toNote.security
     package toNote.core
+    package toNote.dtos
 }
-
-component persistence {
-    package toNote.persistence
-}
-
-toNote.persistence .right.> toNote.core
+toNote.core ..> toNote.security
 
 component ui {
     package toNote.ui
+    package toNote.dataaccess
 }
+toNote.ui .up.> core
 
-toNote.ui .up.> toNote.persistence
-toNote.ui .left.> toNote.core
+component persistence {
+    package toNote.persistence
+    package toNote.db
+}
+toNote.persistence ..> toNote.db
+toNote.db ..> Sqlite
+toNote.persistence .up.> core
+toNote.dataaccess .right[#blue].> toNote.persistence : <color : blue> direct access
+
+component rest {
+    package toNote.rest
+}
+toNote.dataaccess .down[#red].> toNote.rest : <color : red> remote access
+toNote.rest .up.> toNote.persistence
+toNote.rest ..> core
+toNote.rest ..> Springframework
+
+component Gson
+
+toNote.rest ..> Gson
 
 component Sqlite {
 }
-
-toNote.persistence .left.> Sqlite
-
+component Springframework {
+}
 component javafx {
     component fxml
     component controls
     component graphics
     component base
-
 }
-
-toNote.ui .down.> javafx
-
+toNote.ui ..> javafx
 @enduml

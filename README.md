@@ -21,9 +21,9 @@ The file structure is as shown in the diagram under "File structure".
 
 ![Package Diagram](./docs/assets/diagrams/images/packageDiagram.png)
 
-### Class diagram
+### Core class diagram
 
-![Class Diagram](./docs/assets/diagrams/images/classDiagramCore.png)
+![Core class Diagram](./docs/assets/diagrams/images/classDiagramCore.png)
 
 ### Instructions
 
