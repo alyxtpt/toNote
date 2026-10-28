@@ -7,6 +7,8 @@
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.shape.SVGPath?>
 
 <VBox alignment="CENTER" spacing="15.0" xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
@@ -23,9 +25,14 @@
 
     <Label fx:id="statusLabel" text="" styleClass="status" />
 
-    <Button fx:id="loginButton" text="Log In" onAction="#onLogin" maxWidth="250.0" styleClass="submit" />
+    <Button fx:id="loginButton" text="Log In" onAction="#onLogin" maxWidth="250.0" styleClass="submit">
+        <graphic>
+            <Group>
+                <SVGPath styleClass="submit-icon" scaleX="0.7" scaleY="0.7" content="M10 17l5-5-5-5 M15 12H3 M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+            </Group>
+        </graphic>
+    </Button>
 
-    <Hyperlink fx:id="toRegisterLink" text="Register"
-               onAction="#goToRegister" styleClass="link" />
+    <Hyperlink fx:id="toRegisterLink" text="Register" onAction="#goToRegister" styleClass="link" />
 
 </VBox>

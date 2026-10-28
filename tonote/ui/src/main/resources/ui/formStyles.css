@@ -9,8 +9,19 @@
 }
 
 .input {
-  -fx-background-radius: 20px;
-  -fx-border-width: 0;
+  -fx-background-color: #f4f4f5;
+  -fx-background-radius: 8;
+  -fx-border-color: #e4e4e7;
+  -fx-border-radius: 8;
+  -fx-pref-height: 36;
+  -fx-focus-color: transparent;
+  -fx-faint-focus-color: transparent;
+}
+
+.input:focused {
+  -fx-background-color: #f4f4f5;
+  -fx-background-radius: 8;
+  -fx-border-color: #615fff;
 }
 
 .submit {
@@ -26,7 +37,16 @@
   -fx-text-fill: white;
 }
 
+.submit-icon {
+  -fx-fill: transparent;
+  -fx-stroke: white;
+  -fx-stroke-width: 2;
+  -fx-stroke-line-cap: round;
+  -fx-stroke-line-join: round;
+}
+
 .link {
+  -fx-text-fill: #615fff;
   -fx-border-color: transparent;
 }
 

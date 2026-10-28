@@ -120,6 +120,17 @@
 }
 
 .search-bar {
-  -fx-background-radius: 10px;
-  -fx-border-width: 0;
+  -fx-background-color: #f4f4f5;
+  -fx-background-radius: 8;
+  -fx-border-color: #e4e4e7;
+  -fx-border-radius: 8;
+  -fx-pref-height: 42;
+  -fx-focus-color: transparent;
+  -fx-faint-focus-color: transparent;
+}
+
+.search-bar:focused {
+  -fx-background-color: #f4f4f5;
+  -fx-background-radius: 8;
+  -fx-border-color: #615fff;
 }
