@@ -9,26 +9,14 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.testfx.framework.junit5.ApplicationTest;
 
 /** UI tests for {@link LoginController}. */
-public class LoginControllerTest extends ApplicationTest {
+public class LoginControllerTest extends UiTest {
   private MainController mainController;
   private TextField emailField;
   private Button loginButton;
   private Label statusLabel;
-
-  /**
-   * This method will set up the application for headless mode.
-   *
-   * @see App#supportHeadless()
-   */
-  @BeforeAll
-  public static void setupHeadless() {
-    App.supportHeadless();
-  }
 
   @Override
   public void start(Stage stage) throws Exception {
@@ -52,29 +40,24 @@ public class LoginControllerTest extends ApplicationTest {
   public void testLoginButtonEnabledWhenFieldsFilled() {
     Assertions.assertTrue(loginButton.isDisabled());
 
-    clickOn("#emailField");
-    write("user1@stud.ntnu.no");
+    setText("#emailField", "user1@stud.ntnu.no");
 
     Assertions.assertTrue(loginButton.isDisabled());
 
     interact(() -> emailField.clear());
-    clickOn("#passwordField");
-    write("password1");
+    setText("#passwordField", "password1");
 
     Assertions.assertTrue(loginButton.isDisabled());
 
-    clickOn("#emailField");
-    write("user1@stud.ntnu.no");
+    setText("#emailField", "user1@stud.ntnu.no");
 
     Assertions.assertFalse(loginButton.isDisabled());
   }
 
   @Test
   public void testLoginUnknownUser() {
-    clickOn("#emailField");
-    write("no-user@stud.ntnu.no");
-    clickOn("#passwordField");
-    write("password");
+    setText("#emailField", "no-user@stud.ntnu.no");
+    setText("#passwordField", "password");
 
     clickOn("#loginButton");
 
@@ -83,10 +66,8 @@ public class LoginControllerTest extends ApplicationTest {
 
   @Test
   public void testLoginWrongPassword() {
-    clickOn("#emailField");
-    write("user1@stud.ntnu.no");
-    clickOn("#passwordField");
-    write("password");
+    setText("#emailField", "user1@stud.ntnu.no");
+    setText("#passwordField", "password");
 
     clickOn("#loginButton");
 
@@ -95,10 +76,8 @@ public class LoginControllerTest extends ApplicationTest {
 
   @Test
   public void testLoginSuccessful() {
-    clickOn("#emailField");
-    write("user1@stud.ntnu.no");
-    clickOn("#passwordField");
-    write("password1");
+    setText("#emailField", "user1@stud.ntnu.no");
+    setText("#passwordField", "password1");
 
     clickOn("#loginButton");
 

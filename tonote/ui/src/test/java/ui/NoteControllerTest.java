@@ -15,28 +15,15 @@ import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.testfx.framework.junit5.ApplicationTest;
 
 /** UI tests for {@link NoteController}. */
-public class NoteControllerTest extends ApplicationTest {
+public class NoteControllerTest extends UiTest {
   private ListView<Note> notesListView;
   private ListView<Note> pinnedNotesListView;
   private TextField titleField;
   private TextArea contentArea;
-  private TextField searchBar;
   private User user;
-
-  /**
-   * This method will set up the application for headless mode.
-   *
-   * @see App#supportHeadless()
-   */
-  @BeforeAll
-  public static void setupHeadless() {
-    App.supportHeadless();
-  }
 
   @Override
   public void start(Stage stage) throws Exception {
@@ -56,7 +43,6 @@ public class NoteControllerTest extends ApplicationTest {
     pinnedNotesListView = (ListView<Note>) root.lookup("#pinnedNotesListView");
     titleField = (TextField) root.lookup("#titleField");
     contentArea = (TextArea) root.lookup("#contentArea");
-    searchBar = (TextField) root.lookup("#searchBar");
 
     stage.setScene(new Scene(root));
     stage.show();
@@ -96,11 +82,9 @@ public class NoteControllerTest extends ApplicationTest {
   public void testCreateNote() {
     clickOn("#newNoteButton");
 
-    clickOn("#titleField");
-    write("Test title");
+    setText("#titleField", "Test title");
 
-    clickOn("#contentArea");
-    write("This is the content for this test note.");
+    setText("#contentArea", "This is the content for this test note.");
 
     Assertions.assertEquals("Test title", titleField.getText());
     Assertions.assertEquals("Test title", notesListView.getItems().get(0).getTitle());
@@ -110,14 +94,11 @@ public class NoteControllerTest extends ApplicationTest {
   @Test
   public void testSelectNote() {
     clickOn("#newNoteButton");
-    clickOn("#titleField");
-    write("Test title number 1");
-    clickOn("#contentArea");
-    write("This is the content for the first test note.");
+    setText("#titleField", "Test title number 1");
+    setText("#contentArea", "This is the content for the first test note.");
 
     clickOn("#newNoteButton");
-    clickOn("#titleField");
-    write("Very creative second note title");
+    setText("#titleField", "Very creative second note title");
 
     clickOn("Test title number 1");
 
@@ -128,12 +109,10 @@ public class NoteControllerTest extends ApplicationTest {
   @Test
   public void testTwoIndependentNotes() {
     clickOn("#newNoteButton");
-    clickOn("#titleField");
-    write("Test title number 1");
+    setText("#titleField", "Test title number 1");
 
     clickOn("#newNoteButton");
-    clickOn("#titleField");
-    write("Test title number 2");
+    setText("#titleField", "Test title number 2");
 
     Assertions.assertEquals(2, notesListView.getItems().size());
     Assertions.assertEquals("Test title number 1", notesListView.getItems().get(1).getTitle());
@@ -143,12 +122,10 @@ public class NoteControllerTest extends ApplicationTest {
   @Test
   public void testDeleteSelectedNote() {
     clickOn("#newNoteButton");
-    clickOn("#titleField");
-    write("This note will be deleted");
+    setText("#titleField", "This note will be deleted");
 
     clickOn("#newNoteButton");
-    clickOn("#titleField");
-    write("Second note does have a title");
+    setText("#titleField", "Second note does have a title");
 
     clickOn("This note will be deleted");
     clickOn("#deleteNoteButton");
@@ -161,12 +138,10 @@ public class NoteControllerTest extends ApplicationTest {
   @Test
   public void testPinMovesNoteToPinnedList() {
     clickOn("#newNoteButton");
-    clickOn("#titleField");
-    write("This note will be pinned");
+    setText("#titleField", "This note will be pinned");
 
     clickOn("#newNoteButton");
-    clickOn("#titleField");
-    write("Unpinned note");
+    setText("#titleField", "Unpinned note");
 
     clickOn("This note will be pinned");
     clickOn("#pinNoteButton");
@@ -178,10 +153,8 @@ public class NoteControllerTest extends ApplicationTest {
   @Test
   public void testNotePersistence() {
     clickOn("#newNoteButton");
-    clickOn("#titleField");
-    write("Persisted title");
-    clickOn("#contentArea");
-    write("This content should be persisted");
+    setText("#titleField", "Persisted title");
+    setText("#contentArea", "This content should be persisted");
 
     int noteId = notesListView.getItems().get(0).getId();
     User updatedUser =
@@ -200,8 +173,7 @@ public class NoteControllerTest extends ApplicationTest {
   @Test
   public void testPinPersistence() {
     clickOn("#newNoteButton");
-    clickOn("#titleField");
-    write("Pinned note");
+    setText("#titleField", "Pinned note");
     clickOn("#pinNoteButton");
 
     int noteId = pinnedNotesListView.getItems().get(0).getId();
@@ -211,8 +183,7 @@ public class NoteControllerTest extends ApplicationTest {
   @Test
   public void testUnpinRemovesPersistedPin() {
     clickOn("#newNoteButton");
-    clickOn("#titleField");
-    write("Pinned then unpinned note");
+    setText("#titleField", "Pinned then unpinned note");
     clickOn("#pinNoteButton");
     int noteId = pinnedNotesListView.getItems().get(0).getId();
 
@@ -224,8 +195,7 @@ public class NoteControllerTest extends ApplicationTest {
   @Test
   public void testDeletingRemovesNoteAndPinRecord() {
     clickOn("#newNoteButton");
-    clickOn("#titleField");
-    write("This will be pinned and then deleted");
+    setText("#titleField", "This will be pinned and then deleted");
     clickOn("#pinNoteButton");
 
     int noteId = pinnedNotesListView.getItems().get(0).getId();
@@ -260,43 +230,34 @@ public class NoteControllerTest extends ApplicationTest {
   @Test
   public void testSearchNotes() {
     clickOn("#newNoteButton");
-    clickOn("#titleField");
-    write("Title");
+    setText("#titleField", "Title");
 
     clickOn("#newNoteButton");
-    clickOn("#titleField");
-    write("Pinned");
-    clickOn("#contentArea");
-    write("Content");
+    setText("#titleField", "Pinned");
+    setText("#contentArea", "Content");
     clickOn("#pinNoteButton");
 
     clickOn("#newNoteButton");
-    clickOn("#titleField");
-    write("No match");
+    setText("#titleField", "No match");
 
     clickOn("#newNoteButton");
-    clickOn("#titleField");
-    write("Title");
-    clickOn("#contentArea");
-    write("Content");
+    setText("#titleField", "Title");
+    setText("#contentArea", "Content");
 
     Assertions.assertEquals(3, notesListView.getItems().size());
     Assertions.assertEquals(1, pinnedNotesListView.getItems().size());
 
-    clickOn("#searchBar");
-    write("title");
+    setText("#searchBar", "title");
 
     Assertions.assertEquals(2, notesListView.getItems().size());
     Assertions.assertEquals(0, pinnedNotesListView.getItems().size());
 
-    interact(() -> searchBar.clear());
-    write("Content");
+    setText("#searchBar", "Content");
 
     Assertions.assertEquals(1, notesListView.getItems().size());
     Assertions.assertEquals(1, pinnedNotesListView.getItems().size());
 
-    interact(() -> searchBar.clear());
-    write("Title content");
+    setText("#searchBar", "Title content");
 
     Assertions.assertEquals(1, notesListView.getItems().size());
     Assertions.assertEquals(0, pinnedNotesListView.getItems().size());
@@ -305,22 +266,17 @@ public class NoteControllerTest extends ApplicationTest {
   @Test
   public void testSortNotes() {
     clickOn("#newNoteButton");
-    clickOn("#titleField");
-    write("a");
+    setText("#titleField", "a");
     clickOn("#newNoteButton");
-    clickOn("#titleField");
-    write("c");
+    setText("#titleField", "c");
     clickOn("#newNoteButton");
-    clickOn("#titleField");
-    write("b");
+    setText("#titleField", "b");
 
     clickOn("#newNoteButton");
-    clickOn("#titleField");
-    write("e");
+    setText("#titleField", "e");
     clickOn("#pinNoteButton");
     clickOn("#newNoteButton");
-    clickOn("#titleField");
-    write("f");
+    setText("#titleField", "f");
     clickOn("#pinNoteButton");
 
     clickOn("#sortFilterNotesButton");
@@ -333,8 +289,7 @@ public class NoteControllerTest extends ApplicationTest {
     Assertions.assertEquals("e", pinnedNotesListView.getItems().get(1).getTitle());
 
     clickOn("c");
-    clickOn("#contentArea");
-    write("content");
+    setText("#contentArea", "content");
     clickOn("#sortFilterNotesButton");
     clickOn("Last updated");
 
@@ -363,16 +318,13 @@ public class NoteControllerTest extends ApplicationTest {
   @Test
   public void testFilterNotes() {
     clickOn("#newNoteButton");
-    clickOn("#titleField");
-    write("First");
+    setText("#titleField", "First");
 
     clickOn("#newNoteButton");
-    clickOn("#titleField");
-    write("Second");
+    setText("#titleField", "Second");
 
     clickOn("#newNoteButton");
-    clickOn("#titleField");
-    write("Pinned");
+    setText("#titleField", "Pinned");
     clickOn("#pinNoteButton");
 
     Assertions.assertEquals(2, notesListView.getItems().size());

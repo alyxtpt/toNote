@@ -121,6 +121,7 @@
                 <configuration>
                     <systemPropertyVariables>
                         <headless>${headlessTests}</headless>
+                        <testfx.robot.move_max_count>1</testfx.robot.move_max_count>
                     </systemPropertyVariables>
                     <argLine>
                         ${jaCoCoArgLine}

@@ -8,25 +8,13 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.testfx.framework.junit5.ApplicationTest;
 
 /** UI tests for {@link RegisterController}. */
-public class RegisterControllerTest extends ApplicationTest {
+public class RegisterControllerTest extends UiTest {
   private MainController mainController;
   private Button registerButton;
   private Label statusLabel;
-
-  /**
-   * This method will set up the application for headless mode.
-   *
-   * @see App#supportHeadless()
-   */
-  @BeforeAll
-  public static void setupHeadless() {
-    App.supportHeadless();
-  }
 
   @Override
   public void start(Stage stage) throws Exception {
@@ -51,26 +39,20 @@ public class RegisterControllerTest extends ApplicationTest {
   public void testRegisterButtonEnabledWhenFieldsFilled() {
     Assertions.assertTrue(registerButton.isDisabled());
 
-    clickOn("#emailField");
-    write("test@stud.ntnu.no");
+    setText("#emailField", "test@stud.ntnu.no");
 
-    clickOn("#passwordField");
-    write("password");
+    setText("#passwordField", "password");
 
-    clickOn("#confirmPasswordField");
-    write("password");
+    setText("#confirmPasswordField", "password");
 
     Assertions.assertFalse(registerButton.isDisabled());
   }
 
   @Test
   public void testRegisterExistingUser() {
-    clickOn("#emailField");
-    write("user1@stud.ntnu.no");
-    clickOn("#passwordField");
-    write("password1");
-    clickOn("#confirmPasswordField");
-    write("password1");
+    setText("#emailField", "user1@stud.ntnu.no");
+    setText("#passwordField", "password1");
+    setText("#confirmPasswordField", "password1");
 
     clickOn("#registerButton");
     Assertions.assertEquals("User could not be created.", statusLabel.getText());
@@ -78,12 +60,9 @@ public class RegisterControllerTest extends ApplicationTest {
 
   @Test
   public void testNotMatchingPasswords() {
-    clickOn("#emailField");
-    write("test@stud.ntnu.no");
-    clickOn("#passwordField");
-    write("password1");
-    clickOn("#confirmPasswordField");
-    write("password2");
+    setText("#emailField", "test@stud.ntnu.no");
+    setText("#passwordField", "password1");
+    setText("#confirmPasswordField", "password2");
 
     clickOn("#registerButton");
     Assertions.assertEquals("Passwords do not match.", statusLabel.getText());
@@ -91,12 +70,9 @@ public class RegisterControllerTest extends ApplicationTest {
 
   @Test
   public void testRegisterSuccessful() {
-    clickOn("#emailField");
-    write("test@stud.ntnu.no");
-    clickOn("#passwordField");
-    write("password");
-    clickOn("#confirmPasswordField");
-    write("password");
+    setText("#emailField", "test@stud.ntnu.no");
+    setText("#passwordField", "password");
+    setText("#confirmPasswordField", "password");
 
     clickOn("#registerButton");
 

@@ -6,24 +6,12 @@ import javafx.scene.Scene;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.testfx.framework.junit5.ApplicationTest;
 
 /** UI tests for {@link MainController}. */
-public class MainControllerTest extends ApplicationTest {
+public class MainControllerTest extends UiTest {
   private MainController controller;
   private StackPane formContainer;
-
-  /**
-   * This method will set up the application for headless mode.
-   *
-   * @see App#supportHeadless()
-   */
-  @BeforeAll
-  public static void setupHeadless() {
-    App.supportHeadless();
-  }
 
   @Override
   public void start(Stage stage) throws Exception {
