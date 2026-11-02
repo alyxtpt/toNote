@@ -1,0 +1,11 @@
+# Normalize line endings: store LF in the repo, let Git convert on checkout as appropriate
+* text=auto
+
+# Binary files: no line-ending conversion, no textual diff/merge
+*.png  binary
+*.jpg  binary
+*.gif  binary
+*.ico  binary
+*.pdf  binary
+*.zip  binary
+*.woff2 binary
