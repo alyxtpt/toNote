@@ -106,7 +106,8 @@ public class NoteController extends SuperController {
               }
               Note selected = getSelectedNote();
               if (selected == null) {
-                return;
+                onNewNote();
+                selected = getSelectedNote();
               }
               selected.setTitle(newTitle);
               updatedLabel.setText("Updated: " + dateTimeFormatter.format(selected.getUpdatedAt()));
@@ -125,7 +126,8 @@ public class NoteController extends SuperController {
               }
               Note selected = getSelectedNote();
               if (selected == null) {
-                return;
+                onNewNote();
+                selected = getSelectedNote();
               }
               selected.setContent(newContent);
               updatedLabel.setText("Updated: " + dateTimeFormatter.format(selected.getUpdatedAt()));

@@ -92,6 +92,22 @@ public class NoteControllerTest extends UiTest {
   }
 
   @Test
+  public void testCreateNoteWithTitleWithoutCreatingExplicitly() {
+    setText("#titleField", "Test title");
+
+    Assertions.assertEquals("Test title", titleField.getText());
+    Assertions.assertEquals("Test title", notesListView.getItems().get(0).getTitle());
+  }
+
+  @Test
+  public void testCreateNoteWithContentWithoutCreatingExplicitly() {
+    setText("#contentArea", "This is the content for this test note.");
+
+    Assertions.assertEquals(1, notesListView.getItems().size());
+    Assertions.assertEquals("This is the content for this test note.", contentArea.getText());
+  }
+
+  @Test
   public void testSelectNote() {
     clickOn("#newNoteButton");
     setText("#titleField", "Test title number 1");
@@ -133,6 +149,13 @@ public class NoteControllerTest extends UiTest {
     Assertions.assertEquals(1, notesListView.getItems().size());
     Assertions.assertEquals(
         "Second note does have a title", notesListView.getItems().get(0).getTitle());
+  }
+
+  @Test
+  public void testDeleteNothingWhenNoNoteSelected() {
+    clickOn("#deleteNoteButton");
+
+    Assertions.assertEquals(0, notesListView.getItems().size());
   }
 
   @Test
