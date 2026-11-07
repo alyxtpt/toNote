@@ -1,52 +1,193 @@
 # Work practices
- 
-This document describes how we work together as a team: how we communicate, meet, plan and share the work. The technical process from issue to merged code is described in [workflow.md](workflow.md).
- 
-## Communication
- 
-Almost all communication in the team happens on Discord. We use it for questions, coordination and for agreeing on when to meet. Having one main channel means everyone knows where to find information, and nothing gets lost between different platforms.
 
-Discussions tied to specific code or tasks take place on GitHub, for example review comments on pull requests. This keeps feedback and decisions next to the code it concerns, so that feedback is easy to act on and keep track of.
- 
-## Meetings
- 
-We regularly hold at least one meeting per week on Tuesdays at 12:00 in A3, but the number of weekly meetings and the time of day are subject to change based on necessity and availability. In these meetings we go through the status of the project and agree on what to do next.
- 
-In addition, we meet our teaching assistant at least once before each deliverable to get feedback on our work.
- 
-We also meet to pair program. These meetings are more spontaneous, and whoever has time joins.
- 
-## Roles and responsibilities
- 
-We do not have formally assigned roles in the team. However, responsibilities sometimes develop naturally based on experience and the needs of the project.
- 
-Two of our members have more extensive experience in project development and Git use. When someone is stuck or has a question, they are often the first people others ask, and they regularly join others for pair programming. This speeds up learning for the rest of the team and helps everyone become familiar with our tools and the codebase.
- 
-Apart from this, responsibility is shared equally across the team:
- 
-- **Issues**: A member who assigns themselves to an issue is responsible for completing it and meeting its acceptance criteria, or for asking for help if they get stuck.
-- **Reviews**: The reviewer of a pull request shares responsibility for what is merged into `main`, and checks that the changes meet our standards for code quality, tests and documentation.
-- **Workflow**: Everyone is responsible for following our workflow, since keeping `main` clean depends on it.
-- **Raising concerns**: Everyone shares the responsibility to bring up issues or concerns, either in the weekly meeting or on Discord.
- 
-## Planning and assigning tasks
- 
-When a new deliverable is published, we always hold a meeting where we go through the assignment and write issues that together cover the full assignment description. Requirements from the assignment get high priority, as described in [workflow.md](workflow.md#priority-and-size).
- 
-We do not distribute the issues in this meeting. Instead, each member assigns themselves to issues during the sprint. This works because we trust each other to pick up work and follow through. If someone wants help or a partner for a task, they either plan this in advance or ask on Discord along the way. Our experience is that this works well, and that everyone in the team is willing to step in where they are needed.
- 
-## Pair programming
- 
-We pair program on many of our tasks, most often in person and sometimes over Discord. Pair programming lets us discuss solutions as we write the code, and it spreads knowledge of the codebase across the team.
- 
-Both partners are credited in the commit history. The person who makes the commit adds a `Co-authored-by` line for their partner, using their NTNU name and e-mail. See [workflow.md](workflow.md#linking-issues-and-co-authors) for details.
- 
+This document describes the technical conventions each member follows when working on an issue: how issues are written and labelled, how branches are created, how commits are written, and how pull requests are opened, reviewed and merged.
+
+How we work together as a team, from planning a release to delivering it, is described in [workflow.md](workflow.md).
+
+## Issues
+
+### Issue templates
+
+All work starts as an issue. We have three issue templates:
+
+- **Feature**: for new functionality. It describes the feature (Summary), why it is needed (Background), how to implement it (Implementation Steps) and when it counts as done (Acceptance Criteria).
+- **Fix**: for bugs. It describes the problem, the steps to reproduce it, the expected and actual behaviour, a proposed fix and the acceptance criteria.
+- **Documentation**: for new or updated documentation. It describes what to document, why it is needed, what to write and the acceptance criteria.
+
+Every template has a section for acceptance criteria written as checkboxes. When a commit fulfils a criterion, the box is checked, so the issue always shows how far the work has come.
+
+Issue titles start with a verb in the imperative mood, such as "Create", "Write" or "Implement".
+
+### User stories
+
+User stories are issues with the label **Story**. A story issue does not get its own branch. Instead, it is split into sub-issues that together satisfy the story's acceptance criteria. Each sub-issue follows the normal process described in this document.
+
+### Labels
+
+Every issue and pull request gets one label from each of these categories:
+
+| Category     | Labels                                                          |
+| ------------ | --------------------------------------------------------------- |
+| **Area**     | Frontend, Backend, Docs                                         |
+| **Priority** | High, Medium, Low                                               |
+| **Type**     | Feature, Bug, Fix, Documentation, Refactor, Test, Chore         |
+
+We do not use GitHub's built-in "Issue Type" field. The type labels cover the same need.
+
+### Priority and size
+
+Priority is set with the priority label. Anything required by the assignment gets **High**, and everything else gets **Medium** or **Low**, as described in [workflow.md](workflow.md#planning-the-release).
+
+The size of an issue is estimated by the person who creates it, and is set in the "Size" field on the project board.
+
+When the issue is created, it is also given a status on the [project board](workflow.md#project-board) and assigned to the current sprint's milestone.
+
+## Branches
+
+Every issue that is developed gets its own branch. To start work on an issue:
+
+1. Set yourself, and your pair programming partner if you have one, as assignees.
+2. Move the issue to "In progress".
+3. Stash or revert any uncommitted changes.
+4. Check out `main` and run `git pull` to get the latest version.
+5. Create the branch from `main`.
+
+Branch names follow the format `<type>/<short-description>`, where the type matches the type of the issue. For example: `docs/write-javadoc-for-notes`.
+
+Branches are merged into `main` through an approved pull request. They are deleted after the merge.
+
+## Commits
+
+Work is committed in small, "bite-sized" commits. Each commit contains one logical change, which makes the history easy to follow and changes easy to review.
+
+### Commit template
+
+We use a shared commit template, which each member enables with:
+
+```bash
+git config commit.template .github/commit_template.txt
+```
+
+The template has this structure:
+
+```
+<type>(optional scope): <title>
+
+[description, what & why]
+
+Issue: #
+Co-authored-by: <one line for each team member>
+```
+
+The title is at most 50 characters. Lines in the description are at most 72 characters.
+
+### Commit types
+
+| Type         | Description                                                                |
+| ------------ | -------------------------------------------------------------------------- |
+| **feat**     | Adding a new feature or functionality.                                     |
+| **fix**      | Fixing a bug or incorrect behaviour.                                       |
+| **docs**     | Updating documentation, comments or README files.                          |
+| **test**     | Adding or modifying tests.                                                 |
+| **chore**    | Non-user-related changes (e.g. updating `.gitignore`, cleaning up files).  |
+| **refactor** | Changing existing code without affecting functionality.                    |
+
+A scope, for example `fix(frontend): ...`, is optional.
+
+### Linking issues and co-authors
+
+Every commit references its issue in the `Issue:` field. When we pair program, the partner is credited with a `Co-authored-by:` line using their NTNU name and e-mail. This documents who worked together on each change.
+
+Example:
+
+```
+fix(frontend): Prevent double submission of form
+
+Remove double calls to the submission function to prevent double
+submission.
+
+Issue: #6
+Co-authored-by: Name Surname <username@stud.ntnu.no>
+```
+
+## Pull requests
+
+### Opening a pull request
+
+When the work on a branch is finished, the developer opens a pull request. The title follows the same format as a commit title, for example `fix: Prevent double submission of form`.
+
+The pull request template asks for:
+
+- A description of the changes
+- The related issue, linked with `Closes #<issue number>` so it closes automatically on merge
+- How the changes have been tested
+- Screenshots, if relevant
+
+The template also has a checklist the author goes through before asking for review:
+
+- The PR has correct labels (area, priority, type) and milestone (current sprint).
+- The code follows the style guidelines of the project.
+- The author has reviewed their own code.
+- Hard-to-understand code is commented.
+- The documentation is updated.
+- The changes generate no new warnings.
+- Tests are added that prove the fix works or that the feature works.
+- New and existing unit tests pass locally.
+
+### Metadata
+
+- **Assignees**: everyone who contributed to the branch.
+- **Labels**: the same categories as for issues.
+- **Milestone**: the current sprint.
+- **Project**: not set on the PR, since the linked issue already handles this.
+- **Reviewer**: someone who is not an assignee.
+
+When the pull request is opened, the issue moves from "In progress" to "In review".
+
+### Review
+
+At least one reviewer must approve a pull request before it is merged. If the reviewer leaves comments, all threads must be resolved first. After making changes, the author re-requests review so there are no misunderstandings about whether the changes are accepted.
+
+We would have liked to enable branch protection on `main`, but this is not possible due to restrictions in NTNU's GitHub organisation. Keeping `main` clean therefore depends on everyone following this process, which the team does.
+
+## Merging
+
+Approved pull requests are merged with **Squash and merge**. All commits on the branch become one commit on `main`, so each commit on `main` represents one finished issue.
+
+GitHub generates the commit title from the PR title and number. We replace the default body with a normal commit body following our [commit template](#commit-template). The default body can contain wrong `Co-authored-by` fields or text copied from the PR description. Every contributor to the branch gets their own `Co-authored-by` line, except the person who authors the merge commit.
+
+After the merge, the branch is deleted and the issue is moved to "Done".
+
+### Handling merge conflicts
+
+Conflicts are resolved locally on the feature branch, never directly on `main`:
+
+1. Commit or stash any uncommitted changes.
+2. Run `git fetch origin` and `git merge origin/main`.
+3. Resolve the conflicts in the marked files. If it is unclear which version is correct, talk to the person who wrote the other change.
+4. Run `mvn clean verify` to check that the project still builds and that all tests pass.
+5. Commit the merge and push. The pull request updates automatically.
+
+If a merge goes wrong, `git merge --abort` returns the branch to the state it was in before the merge started.
+
+#### Example from the project
+
+In one case, a group member had an outdated branch and pulled from `main`. This caused conflicts that were hard to resolve, and he solved it with these commands:
+
+```bash
+git merge --abort
+git fetch
+git reset --hard origin/main
+```
+
+`git merge --abort` cancelled the failed merge. `git fetch` downloaded the latest state of the repository on GitHub. `git reset --hard origin/main` then made the local branch identical to `main` on GitHub.
+
+Note that `git reset --hard` permanently deletes all local commits and uncommitted changes on the branch. It is only safe when the branch has no work worth keeping. If it does, save the work first, for example with `git branch backup-<branch-name>`, before resetting.
+
 ## Changes during the project
- 
-While settling into the work practices described above, some adjustments happened naturally, mainly in how we use pair programming.
- 
-As the tasks have become more complex, members with more experience have started pairing up with less experienced members on the hardest tasks. The less experienced member learns how a complex problem is approached, and gets to know parts of the codebase they might not otherwise work on. This spreads knowledge across the team, so that more of us understand the codebase as a whole.
- 
-We have also pair programmed more overall as the workload has increased. Working together keeps our motivation up when there is a lot to do, and having a partner makes it easier to get unstuck and keep making progress.
 
-After release 2, our teaching assistant pointed out that our pull request reviews needed more substantial feedback. Many reviews only contained comments like "looks good" or similar, without saying what had been checked or what could be improved. During release 3 we have worked on this, and most pull requests now receive several constructive comments on the code, tests and documentation. There is still room for improvement, and we continue to work on giving more thorough reviews.
+We have made small changes to our conventions as problems came up:
+
+- **Co-authors in the commit template**: At first, the `Co-authored-by` lines had to be typed by hand, copying names and e-mails for each partner. This was a tedious extra step. We added a line for every team member to the commit template, so now we only delete the lines for people who did not take part.
+- **Issue reference**: The template now says `Issue: #` instead of `Issue:`, so only the issue number needs to be typed.
+- **Priority field in the project**: At first, priority was set in two places: as a `priority:` label on the issue and as a "Priority" field in the GitHub project. This meant the same information had to be entered twice, and the two values could easily end up out of sync when one was updated and the other was forgotten. In release 3 we removed the project field and now only use the label. The label shows up both on the issue and in the project view, so nothing was lost.
