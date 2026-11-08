@@ -4,7 +4,7 @@
 
 toNote is a digital note-taking application that allows you to capture, organize, and share your ideas, research, and plans across all your devices, while also providing functionality for organizing and quickly finding previously created notes. Notes can be pinned when they are particularly important, making them easier to access from the main page. Overall, toNote is intended to be a simple but useful application where the primary focus is on creating, organizing, and accessing notes efficiently, while still providing the basic user functionality expected from a modern application.
 
-![Mainscreen](https://i.ibb.co/vbK2Xgq/wireframetonote.png)
+![Mainscreen](../docs/assets/wireframetonote.png)
 
 ## Core features of toNote
 
@@ -55,6 +55,16 @@ toNote is a digital note-taking application that allows you to capture, organize
   - Users will also be able to log out of their account from this area
 
 > **NB:** Note that the "Core Features" described above do not necessarily represent our **actual** final product, but rather our **envisioned** final product. Following the iterative approach of **Scrum**, we prioritize user testing and feedback cycles, allowing the application and its features to evolve incrementally in response to user needs.
+
+## Project diagrams
+
+### Package diagram
+
+![Package Diagram](../docs/assets/diagrams/images/packageDiagram.png)
+
+### Core class diagram
+
+![Core class Diagram](../docs/assets/diagrams/images/classDiagramCore.png)
 
 ## User Stories
 
