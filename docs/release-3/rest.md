@@ -27,8 +27,25 @@ mvn -pl rest spring-boot:run
 
 ## Base URL
 
+The base url varies between runtimes, since the default 8080 port might be occupied by other processes. The current hostname and port can be found under `user.home/tonote/server.properties`. `user.home` is OS-dependent but represents the [user's home directory](https://docs.oracle.com/javase/8/docs/api/java/lang/System.html). Here is an example of the `server.properties` file:
+
 ```
-http://localhost:8080/tonote
+#toNote server info
+#Tue Nov 10 13:16:10 CET 2026
+hostname=localhost
+port=60238
+```
+
+You can also find the port in the server terminal on the Jetty startup line:
+
+```
+o.s.b.web.embedded.jetty.JettyWebServer : Jetty started on port 60238 (http/1.1) with context path '/'
+```
+
+Given this information, the base url would be:
+
+```
+http://localhost:60238/tonote
 ```
 
 # User endpoints
@@ -40,14 +57,14 @@ http://localhost:8080/tonote
 | Key          | Type   | Description                                       |
 | ------------ | ------ | ------------------------------------------------- |
 | `"email"`    | String | The email to login with                           |
-| `"password"` | String | The password of the user with the specified email |
+| `"password"` | char[] | The password of the user with the specified email |
 
 ### Example request body (JSON)
 
 ```json
 {
   "email": "user1@stud.ntnu.no",
-  "password": "password1"
+  "password": ["p", "a", "s", "s", "w", "o", "r", "d", "1"]
 }
 ```
 
@@ -108,14 +125,14 @@ http://localhost:8080/tonote
 | Key        | Type   | Description                  |
 | ---------- | ------ | ---------------------------- |
 | "email"    | String | The email to register with   |
-| "password" | String | The password of the new user |
+| "password" | char[] | The password of the new user |
 
 ### Example request body (JSON)
 
 ```json
 {
   "email": "user1@stud.ntnu.no",
-  "password": "password1"
+  "password": ["p", "a", "s", "s", "w", "o", "r", "d", "1"]
 }
 ```
 
