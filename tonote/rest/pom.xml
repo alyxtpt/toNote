@@ -76,6 +76,147 @@
         </dependency>
     </dependencies>
 
+    <properties>
+        <!-- Dist profile -->
+        <dist.name>toNote-server</dist.name>
+        <dist.version>1.0.0</dist.version>
+        <dist.directory>${project.build.directory}/dist</dist.directory>
+        <dist.modules>java.base,java.compiler,java.desktop,java.instrument,java.logging,java.management,java.naming,java.net.http,java.prefs,java.rmi,java.scripting,java.security.jgss,java.sql,java.transaction.xa,java.xml,jdk.jfr,jdk.unsupported</dist.modules>
+        <jpackage.options></jpackage.options>
+        <!-- Linux defaults, overridden by the OS profiles below -->
+        <dist.platform>linux</dist.platform>
+        <dist.extension>tar.gz</dist.extension>
+        <dist.app.suffix></dist.app.suffix>
+        <dist.tar>tar</dist.tar>
+    </properties>
+
+    <profiles>
+        <!-- Windows -->
+        <profile>
+            <id>windows</id>
+            <activation>
+                <os><family>windows</family></os>
+            </activation>
+            <properties>
+                <!-- Shows the server log in a console window, which stops the server when closed -->
+                <jpackage.options>--win-console</jpackage.options>
+                <dist.platform>windows</dist.platform>
+                <dist.extension>zip</dist.extension>
+                <!-- The tar built into Windows, which can create .zip files -->
+                <dist.tar>${env.SYSTEMROOT}\System32\tar.exe</dist.tar>
+            </properties>
+        </profile>
+        <!-- macOS -->
+        <profile>
+            <id>mac</id>
+            <activation>
+                <os><family>mac</family><arch>x86_64</arch></os>
+            </activation>
+            <properties>
+                <dist.platform>mac</dist.platform>
+                <dist.extension>zip</dist.extension>
+                <dist.app.suffix>.app</dist.app.suffix>
+            </properties>
+        </profile>
+        <profile>
+            <id>mac-aarch64</id>
+            <activation>
+                <os><family>mac</family><arch>aarch64</arch></os>
+            </activation>
+            <properties>
+                <dist.platform>mac-aarch64</dist.platform>
+                <dist.extension>zip</dist.extension>
+                <dist.app.suffix>.app</dist.app.suffix>
+            </properties>
+        </profile>
+
+        <!-- Packages the server for the current OS: mvn clean install -Pheadless -Pdist -->
+        <profile>
+            <id>dist</id>
+            <build>
+                <plugins>
+                    <!-- Puts the server jar next to its libraries -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-jar-plugin</artifactId>
+                        <version>3.5.1</version>
+                        <configuration>
+                            <outputDirectory>${dist.directory}/lib</outputDirectory>
+                        </configuration>
+                    </plugin>
+
+                    <!-- The libraries, which run on the classpath -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-dependency-plugin</artifactId>
+                        <version>3.8.1</version>
+                        <executions>
+                            <execution>
+                                <id>dist-copy-libraries</id>
+                                <phase>prepare-package</phase>
+                                <goals>
+                                    <goal>copy-dependencies</goal>
+                                </goals>
+                                <configuration>
+                                    <outputDirectory>${dist.directory}/lib</outputDirectory>
+                                    <includeScope>runtime</includeScope>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>3.5.0</version>
+                        <executions>
+                            <!-- A minimal Java runtime containing only the needed modules -->
+                            <execution>
+                                <id>dist-jlink</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>${java.home}/bin/jlink</executable>
+                                    <workingDirectory>${dist.directory}</workingDirectory>
+                                    <commandlineArgs>--add-modules ${dist.modules} --output runtime --strip-debug --no-header-files --no-man-pages --compress=zip-6</commandlineArgs>
+                                </configuration>
+                            </execution>
+                            <!-- The server and its runtime as an application folder -->
+                            <execution>
+                                <id>dist-jpackage</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>${java.home}/bin/jpackage</executable>
+                                    <workingDirectory>${dist.directory}</workingDirectory>
+                                    <commandlineArgs>--type app-image --name ${dist.name} --app-version ${dist.version} --input lib --main-jar ${project.build.finalName}.jar --main-class rest.ToNoteApplication --runtime-image runtime --dest installer ${jpackage.options}</commandlineArgs>
+                                </configuration>
+                            </execution>
+                            <!-- Packs the application folder into a single file -->
+                            <execution>
+                                <id>dist-archive</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>${dist.tar}</executable>
+                                    <workingDirectory>${dist.directory}</workingDirectory>
+                                    <!-- -a picks the format from the file name: .tar.gz or .zip -->
+                                    <commandlineArgs>-a -cf ${dist.name}-${dist.version}-${dist.platform}.${dist.extension} -C installer ${dist.name}${dist.app.suffix}</commandlineArgs>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+
     <build>
         <plugins>
             <plugin>

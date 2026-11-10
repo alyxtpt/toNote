@@ -35,8 +35,25 @@ jobs:
       - name: Install JavaFX font rendering dependencies
         run: sudo apt-get -qq install -y libpangoft2-1.0-0 libpango-1.0-0 libpangocairo-1.0-0
 
-      - name: Run tests, build tools and generate report site
-        run: cd tonote && mvn -B --no-transfer-progress -Pheadless clean verify site site:stage
+      - name: Install jlink native debug stripping dependencies
+        run: sudo apt-get -qq install -y binutils
+
+      - name: Run tests, build tools, deploy application and generate report site
+        run: cd tonote && mvn -B --no-transfer-progress -Pheadless -Pdist clean verify site site:stage
+
+      - name: Upload client deployment
+        uses: actions/upload-artifact@v3
+        with:
+          name: tonote-linux
+          path: tonote/ui/target/dist/toNote-*-linux.tar.gz
+          if-no-files-found: error
+
+      - name: Upload server deployment
+        uses: actions/upload-artifact@v3
+        with:
+          name: tonote-server-linux
+          path: tonote/rest/target/dist/toNote-server-*-linux.tar.gz
+          if-no-files-found: error
 
       - name: Upload report site
         uses: actions/upload-artifact@v3

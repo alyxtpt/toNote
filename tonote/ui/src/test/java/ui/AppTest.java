@@ -1,7 +1,11 @@
 package ui;
 
+import dataaccess.DirectToNoteAccess;
 import dataaccess.RemoteToNoteAccess;
 import dataaccess.ToNoteAccess;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import javafx.application.Application;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterEach;
@@ -20,7 +24,18 @@ public class AppTest extends UiTest {
     this.stage = stage;
     previousAccess = SuperController.toNoteAccess;
 
-    new App().start(stage);
+    new App(writeServerInfoFile()).start(stage);
+  }
+
+  /**
+   * Writes a temporary server info file, so the app chooses remote access regardless of whether a
+   * server is running on this machine.
+   */
+  private static Path writeServerInfoFile() throws IOException {
+    Path file = Files.createTempFile("tonote-server", ".properties");
+    file.toFile().deleteOnExit();
+    Files.writeString(file, "hostname=localhost\nport=8080\n");
+    return file;
   }
 
   /** Restores the access so the remote one set by the app does not leak into other tests. */
@@ -45,6 +60,26 @@ public class AppTest extends UiTest {
   @Test
   public void testStartSetsRemoteAccess() {
     Assertions.assertInstanceOf(RemoteToNoteAccess.class, SuperController.toNoteAccess);
+  }
+
+  @Test
+  public void testCreateToNoteAccessWithServerInfoFile() throws Exception {
+    Assertions.assertInstanceOf(
+        RemoteToNoteAccess.class, App.createToNoteAccess(writeServerInfoFile()));
+  }
+
+  @Test
+  public void testCreateToNoteAccessWithoutServerInfoFile() throws Exception {
+    Path missing = Path.of(System.getProperty("java.io.tmpdir"), "tonote-missing.properties");
+    Files.deleteIfExists(missing);
+
+    Assertions.assertInstanceOf(DirectToNoteAccess.class, App.createToNoteAccess(missing));
+  }
+
+  @Test
+  public void testAppDefaultConstructor() throws Exception {
+    App app = new App();
+    Assertions.assertNotNull(app);
   }
 
   @Test

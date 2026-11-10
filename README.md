@@ -5,12 +5,16 @@
 This repository contains group gr2601's project delivery for IT1910: **toNote**, a
 desktop note-taking application built with JavaFX.
 
-It is structured into five modules:
+It is structured into four code modules:
 
-- **config**: Contains project-wide configuration, such as the Checkstyle rules used to enforce code style
 - **core**: Contains the core domain classes (`Note`, `NoteList`, `User`) and the application's logic
 - **persistence**: Handles saving and loading notes to and from file
+- **rest**: Contains the Spring Boot REST API that the user interface talks to
 - **ui**: Contains the user interface code
+
+Additionally, there are two build-tools related modules:
+
+- **config**: Contains project-wide configuration, such as the Checkstyle rules used to enforce code style
 - **coverage-report**: Contains the JaCoCo test coverage
 
 The file structure is as shown in the diagram under "File structure".
@@ -19,15 +23,40 @@ The file structure is as shown in the diagram under "File structure".
 
 ### Instructions
 
-- Before running anything, move into the toNote directory (`cd tonote`) and build the project with `mvn clean install`.
-  - NOTE: MacOS users may find issues with the TestFX library. By running the tests in headless mode this issue is resolved. `mvn clean install -Pheadless`
-- Once the build completes, switch to the ui directory (`cd ui`) and launch the application by running `mvn javafx:run`.
-  - Alternatively, to avoid running two commands you can run the application directly from `/tonote` by running `mvn -pl ui javafx:run`
+#### Install dependencies
+
+- Move into the toNote directory (`cd tonote/`) and build the project with `mvn clean install`.
+
+> [!NOTE]
+> MacOS/Linux users may find issues with the TestFX library. By running the tests in headless mode this issue is resolved. `mvn clean install -Pheadless`
+
+#### Run the REST server and client
+
+- To be able to run the REST server and the client, you must have two terminals open at the same time.
+- From the `tonote` folder, run `mvn spring-boot:run -pl rest`. This will run the REST server.
+- From the `tonote` folder, run `mvn java:fx -pl ui`. This will open the client.
+
+#### Tests and coverage
+
 - All tests in the project can be executed from the toNote directory using `mvn test`.
 - After running `mvn test`, you can run `mvn jacoco:report` from a module's directory to produce individual module test coverage reports. These test coverage reports can be found at `tonote/{module}/target/site/jacoco/index.html`.
   - For example, the core test coverage report can be found at `tonote/core/target/site/jacoco/index.html`.
 - For an aggregated test coverage report, you may run `mvn clean verify` from the toNote directory. This report can be found at `tonote/coverage-report/target/site/jacoco-aggregate/index.html`.
-- The project's live aggregated test coverage results can be found [here](https://pages.git.ntnu.no/IT1901-2026-groups/gr2601/).
+- The project's live aggregated test coverage results for the `main` branch can be found [here](https://pages.git.ntnu.no/IT1901-2026-groups/gr2601/).
+
+#### Deployment
+
+- In the toNote directory, run `mvn clean install -Pdist` to deploy the application. This command generates two executables: one for the REST server and one for the client.
+  - Add the flags `-Pheadless` if needed and `-DskipTests` if you want to speed up the process.
+- To get either build navigate to `rest/` for the server or `ui/` for the client.
+- Go to `target/dist/`.
+- Extract the `.zip`/`.tar.gz` folder to get the executable file.
+
+> [!NOTE]
+> Refer to [rest.md](docs/release-3/rest.md) for documentation on how to interact with the REST server.
+
+> [!NOTE]
+> We recommend running the server through the terminal for Linux/macOS. For Windows, a terminal window should pop up automatically.
 
 ### Requirements
 
@@ -113,4 +142,5 @@ The transitive dependency trees per module can be printed by running `mvn depend
                     ├── dataaccess
                     └── ui
                         - Testfiles for data access and the controllers
+
 ```
