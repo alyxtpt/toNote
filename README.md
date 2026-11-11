@@ -21,6 +21,9 @@ The file structure is as shown in the diagram under "File structure".
 
 **Eclipse Che link:** [Open in Eclipse Che](https://che.iaas.ntnu.no/#https://git.ntnu.no/IT1901-2026-groups/gr2601.git?new)
 
+> [!NOTE]
+> Eclipse Che only opens port 8080. In order to run the server on this environment, the server port should be fixed to 8080. It can be done in the rest module's [application.properties](./tonote/rest/src/main/resources/application.properties)
+
 ### Instructions
 
 #### Install dependencies

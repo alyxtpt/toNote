@@ -11,6 +11,9 @@ components:
           name: 6080-desktop-ui
           protocol: https
           targetPort: 6080
+          secure: true #required
+          attributes:
+            urlRewriteSupported: "true" #required
         - exposure: public # typical backend port
           name: 8080-tcp
           protocol: http
