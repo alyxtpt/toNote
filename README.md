@@ -1,5 +1,7 @@
 # toNote
 
+Originally developed as a collaborative project at NTNU
+
 ### Repository and contents
 
 This repository contains group gr2601's project delivery for IT1910: **toNote**, a
